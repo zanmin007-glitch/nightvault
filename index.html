@@ -1,0 +1,476 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Nightvault</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06090d;color:#fff2d8;font:16px Georgia,serif;--gold:#efc582}
+button{cursor:pointer;color:inherit;font:inherit;background:#10151be8;border:1px solid #a88550;padding:11px 18px;transition:.2s}button:hover,button:focus-visible,.chosen{border-color:#ffe1a5;box-shadow:0 0 20px #e7ae5238;filter:brightness(1.22)}button:disabled{pointer-events:none}
+main{height:100dvh;min-height:540px;position:relative;overflow:hidden;isolation:isolate;text-align:center}
+#scene{position:absolute;width:max(100%,125dvh,680px);height:100%;left:50%;translate:-50%;background:url(asset-1.png) center 51%/cover;z-index:-4;transition:scale .8s}
+#inside{position:absolute;inset:0;background:url(asset-2.png) center 51%/cover;opacity:0;transition:opacity .35s}
+.open #inside{opacity:1}.open #scene{scale:1.05}.shake #scene{animation:rattle .13s 4}
+@keyframes rattle{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#shine,main:before,canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:-2}
+main:before{content:"";background:linear-gradient(#04070af5,transparent 32%,transparent 56%,#030508f5 91%),radial-gradient(ellipse,transparent 38%,#02060a99)}
+#shine{background:radial-gradient(ellipse at 50% 52%,#ffcb48a8,transparent 11%);animation:pulse 2s infinite alternate;z-index:-3}
+@keyframes pulse{from{opacity:.23}to{opacity:.9}}
+.shake #shine{animation:flash .82s both}@keyframes flash{50%{opacity:1;transform:scale(7)}100%{opacity:0}}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 4%;height:82px;background:#070b10c9;border-bottom:1px solid #97754972}
+header button{display:flex;gap:13px;align-items:center;text-align:left;background:none;border:none;padding:4px}
+small,label,.caps,h1{display:block;font:bold 11px/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
+h1{position:absolute;left:50%;translate:-50%;font:20px Georgia;letter-spacing:6px;display:flex;align-items:center;gap:15px}
+svg{width:29px;height:32px;stroke:var(--gold);fill:none;stroke-width:1.4}
+.face,.icon{display:block;background:url(asset-3.png) 0 0/200%;background-position:var(--pos);width:50px;height:50px;aspect-ratio:1;border-radius:50%;border:1px solid var(--gold)}
+.icon{height:auto;background:url(asset-4.png) 0 0/400%;background-position:var(--pos);border-radius:4px;border-color:var(--tone);width:68px;margin:auto}
+header b{font-weight:normal;font-size:19px}#title{margin:4vh auto;text-shadow:0 2px 8px black}
+h2{font-weight:normal;font-size:clamp(28px,4.5vh,54px);margin:7px auto}
+#title small:before,#title small:after{content:"";display:inline-block;width:46px;border-top:1px solid;vertical-align:middle;margin:0 12px}
+#hit{position:absolute;top:30%;left:22%;width:56%;height:36%;border:none;background:none;box-shadow:none}
+footer{position:absolute;bottom:4%;width:100%;text-shadow:0 2px 5px black}
+#quote{font:italic clamp(18px,2.9vh,30px) Georgia;margin:8px auto 22px;max-width:94%;text-wrap:balance}
+.primary{background:linear-gradient(105deg,#bf8c43,#ffe0a0,#ce974c);color:#251707;border:1px solid #ffe3a9;outline:1px solid #c39c64;outline-offset:4px;min-width:264px;font:bold 16px Georgia;text-transform:uppercase;letter-spacing:2px;padding:15px 24px;box-shadow:0 5px 24px #0009}
+#next{margin-top:20px;font:14px Arial;letter-spacing:.5px;color:#decfb8}
+#prize{display:none;position:absolute;top:39%;left:50%;translate:-50% -50%;width:min(440px,95%);padding:20px;background:radial-gradient(ellipse closest-side,#05080afc 54%,transparent 120%);text-shadow:0 2px 5px black}
+.win #prize{display:block;animation:lift .7s both}.open #title,.win #title{opacity:0}
+@keyframes lift{from{transform:translateY(90px) scale(.35);opacity:0}70%{transform:translateY(-6px) scale(1.05)}}
+#prize .icon{width:clamp(86px,17vh,172px);box-shadow:0 0 42px var(--tone);margin-bottom:15px;animation:float 2s infinite alternate ease-in-out}
+@keyframes float{to{translate:0 -7px}}
+dialog{background:linear-gradient(135deg,#172029,#080b10 65%);color:inherit;border:1px solid #ae8853;width:min(880px,96%);padding:28px;text-align:center;max-height:92dvh}
+dialog::backdrop{background:#030608d9;backdrop-filter:blur(6px)}
+#close{position:absolute;top:10px;right:12px;border:none;font-size:24px;padding:4px 10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px auto}
+.card{padding:0 0 13px;font-size:21px}.card .face{height:auto;width:100%;border-radius:0;border:0;margin-bottom:10px}
+p{color:#d7cbb9;line-height:1.55}strong{color:var(--gold)}#bag{grid-template-columns:repeat(auto-fill,minmax(79px,1fr));max-height:43vh;overflow:auto}
+#bag button{padding:5px;font:12px Arial}#bag .icon{margin:0 auto 5px;width:100%}
+#detail{min-height:114px}#detail button{margin:6px}dialog .primary{margin:12px auto}
+@media(max-width:660px){h1{display:none}header{height:68px}small{font-size:10px}.grid{grid-template-columns:repeat(2,1fr)}dialog{padding:18px}.card{font-size:17px}.card .face{max-width:132px;margin:0 auto 6px}#quote{margin-bottom:16px}#title{margin-top:3vh}footer{bottom:4%}}
+@media(min-aspect-ratio:17/10){#scene{width:100%;background-size:auto 116%;background-repeat:no-repeat;mask-image:linear-gradient(90deg,transparent,black 20%,black 80%,transparent)}#inside{background-size:auto 116%;background-repeat:no-repeat}}
+body{background:radial-gradient(ellipse,#233333,#04090e);touch-action:manipulation}
+main{max-width:540px;margin:auto;box-shadow:0 0 90px #000;--top:64px;--foot:64px}
+header{height:var(--top);position:relative;z-index:5;background:#091316}header h1{display:none}header .face{width:44px;height:44px}header button{gap:8px}
+#world{position:absolute;inset:var(--top) 0 var(--foot);background:url(asset-5.png) center/100% 100%;z-index:2;overflow:hidden}
+#world:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 42px #09121488;pointer-events:none}
+nav{position:absolute;bottom:0;left:0;right:0;height:var(--foot);display:flex;background:#091316;border-top:1px solid #92703e;z-index:4}
+nav button{flex:1;border:none;background:none;font:12px Arial;padding:4px;color:#d4cbb5}nav svg{display:block;margin:auto auto 4px;width:26px;height:26px}
+nav .on{background:linear-gradient(#ebbe671f,transparent);box-shadow:inset 0 2px #ffce71;color:#ffda93}
+.pin{position:absolute;translate:-50% -50%;border:0;background:none;padding:0;white-space:nowrap;font:bold 13px Georgia}
+.pin span{display:block;border:1px solid #d4ab65;background:#0b171df2;border-radius:4px;padding:5px 9px;box-shadow:0 3px 6px #0008}
+.pin i,.portrait{display:block;aspect-ratio:1;width:clamp(42px,7vh,68px);border:2px solid #ffdb87;border-radius:50%;margin:0 auto -2px;box-shadow:0 3px 12px #000}
+.person{background:url(asset-6.png) 0 0/200%;background-position:var(--pos)}
+.beast{background:url(asset-7.png) 0 0/200%;background-position:var(--pos)}
+.active i{animation:beacon 1.6s infinite alternate}
+@keyframes beacon{to{box-shadow:0 0 0 6px #ffda7d60,0 0 23px #ffd579;translate:0 -4px}}
+#objective{position:absolute;bottom:2%;left:4%;width:92%;background:#081519ee;border-color:#c19859;text-align:left;padding:11px 16px;line-height:1.45;border-radius:8px;box-shadow:0 3px 12px #0008}
+#objective:after{content:'›';position:absolute;right:14px;top:20%;font-size:29px;color:var(--gold)}
+#panel{max-width:510px;margin:auto}dialog{max-width:540px}dialog .portrait{width:min(28vh,178px);margin:12px auto 18px}
+.row{display:flex;align-items:center;gap:15px;width:100%;margin:9px auto;text-align:left;padding:10px}
+.row .portrait{width:55px;margin:0;flex-shrink:0}#panel p{margin:13px auto}
+#panel .choice{display:block;width:100%;margin:8px auto;min-height:46px}
+#battle{position:absolute;inset:0;background:#071115;display:flex;flex-direction:column}
+#enemy{flex:1;min-height:0;position:relative;overflow:hidden}
+#enemy i{position:absolute;inset:0;animation:breathe 3s infinite alternate;mask-image:linear-gradient(black 73%,transparent)}
+@keyframes breathe{to{scale:1.045}}
+#enemy b{position:absolute;top:40%;width:100%;left:0;color:white;font:bold 45px Georgia;text-shadow:0 2px 8px #000;animation:damage .65s both}
+@keyframes damage{to{translate:0 -56px;opacity:0}}
+#enemy .impact{animation:rattle .1s 3;filter:brightness(1.6)}
+#enemy .lunge{animation:lunge .32s}
+@keyframes lunge{50%{scale:1.17;filter:sepia(.7)}}
+#health{position:absolute;top:0;width:100%;padding:14px;background:linear-gradient(#020507ed,transparent);font-size:21px;text-shadow:0 2px 3px black}
+.meter{margin:8px auto;height:9px;background:#38292c;border-radius:8px;overflow:hidden}
+.meter div{height:100%;background:#ff7560;transition:width .3s}
+#moves{padding:0 14px 14px}#moves .meter div{background:#55d7ab}
+#moves p{margin:6px auto;font:15px/1.4 Arial;min-height:42px}
+#moves section{display:flex;gap:6px}#moves button{flex:1;padding:12px 2px;font-size:15px;border-radius:6px}
+#moves button:disabled{opacity:.58}#moves small{font-size:10px;letter-spacing:1px}
+#moves button:nth-child(2){background:#533375;border-color:#bf93fb}
+#moves button:last-child{background:#184437;border-color:#82bf90}
+#escape{position:absolute;bottom:0;right:12px;padding:9px 15px;border-radius:25px}
+main.fighting #world{bottom:0}main.fighting nav,main:not(.vault) #hit,main:not(.vault) footer,main:not(.vault) #title,main:not(.vault) #prize{display:none}
+.vault footer{bottom:calc(var(--foot) + 14px)}.vault #quote{font-size:18px;margin:5px auto 14px}.vault #next{margin-top:14px;font-size:13px}.vault #scene{width:max(165%,102dvh);height:calc(100% - var(--foot));background-size:100% 100%;mask-image:none}.vault #inside{background-size:100% 100%}
+.vault #title{margin-top:2vh}.vault #title h2{font-size:28px}.vault #prize{top:36%}.vault #prize h2{font-size:26px}
+@media(max-height:670px){main{--top:55px;--foot:55px}.pin i{width:36px}.pin span{font-size:12px;padding:3px 6px}#objective{padding:6px 10px;font-size:14px}.vault #quote{font-size:15px}.vault #prize .icon{width:70px}.vault #next{margin-top:9px}.vault .primary{padding:10px}.vault #title{margin-top:0}}
+@media(min-width:661px){.card{font-size:17px}.card .face{max-width:105px;margin:auto auto 8px}}
+#enemy{container-type:size}
+#enemy i{width:max(100cqw,100cqh);height:max(100cqw,100cqh);left:50%;top:50%;translate:-50% -50%;mask-image:none}
+#enemy:after{content:"";position:absolute;bottom:0;left:0;right:0;height:25%;background:linear-gradient(transparent,#071115);pointer-events:none}
+#escape{z-index:1}
+#money{position:absolute;left:50%;translate:-50%;font:bold 12px/1.5 Arial;color:#ffda89;text-align:center;border:none;background:none;padding:2px}
+.stock{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.stock button{border:1px solid currentColor;border-radius:6px;padding:8px 1px;font-size:14px;background:#09131a}
+.stock svg{display:block;stroke:currentColor;margin:auto;width:35px;height:35px}
+.row .icon{margin:0;width:48px;flex-shrink:0}
+#prize{background:#080e14e8;border:1px solid #ac8752;border-radius:10px;width:min(320px,90%);top:39%;padding:14px}
+.drop{display:flex;align-items:center;gap:15px;margin-top:10px;text-align:left}
+#prize .drop .icon{width:clamp(34px,6.2vh,55px);margin:0;animation:none;box-shadow:none}
+.drop small{font-size:10px}
+#body.minor,.portrait.minor{filter:hue-rotate(85deg)}
+@media(max-width:365px){header b{font-size:15px}header .face{width:35px;height:35px}#money{font-size:10px}header small{letter-spacing:1px}nav button{font-size:11px}}
+@media(max-height:680px){#prize{top:36%;padding:8px}.drop{margin-top:4px}.drop small{line-height:1.1}.stock svg{height:24px}}
+#enemy.elite i{filter:hue-rotate(165deg) saturate(1.5)}#enemy.elite .impact{filter:hue-rotate(165deg) brightness(1.75)}#terrain{position:absolute;inset:0 0 139px;pointer-events:none;overflow:hidden}
+#walker,.roamer,.shot{position:absolute;top:0;left:0}
+#walker{z-index:3;filter:drop-shadow(0 1px 3px #000) drop-shadow(0 0 4px var(--magic))}
+#walker svg{display:block;width:45px;height:58px}
+.moving .leg{animation:walk .22s alternate infinite}.moving .back{animation-delay:-.22s}
+@keyframes walk{to{translate:0 -6px}}
+.roamer{width:35px;filter:drop-shadow(0 2px 4px #000)}
+.roamer .portrait{width:100%;margin:0;border:2px solid #ff6744}.roamer div{height:4px;background:#ff654b;border-radius:5px}
+.shot,.wave{border:2px solid white;box-shadow:0 0 10px var(--magic),0 0 22px var(--magic),inset 0 0 22px var(--magic);border-radius:50%;aspect-ratio:1}
+.shot{width:15px;z-index:5}.wave{position:absolute;translate:-50% -50%;animation:ripple .46s both}
+@keyframes ripple{from{scale:.1}to{scale:1;opacity:0}}
+#pad{position:absolute;bottom:0;left:0;right:0;height:82px;display:flex;align-items:center;justify-content:space-evenly;background:#09181cf5;touch-action:none;user-select:none}
+#stick{background:#233639;border:1px solid #a78348;border-radius:50%;width:68px;height:68px;display:grid;place-items:center;touch-action:none}
+#stick i{background:radial-gradient(at 35% 30%,#ffeea5,#916232);width:33px;height:33px;border-radius:50%;box-shadow:0 3px 8px #000}
+#pad button{border-radius:12px;font-size:14px;padding:12px 7px;min-width:57px;touch-action:none;border-color:var(--magic);background:#1a3039}
+#pad button:disabled{opacity:.6}#pad small{font-size:10px;margin-top:4px}
+#status{width:30%;font:12px Arial}#hint{margin-top:5px;color:#eddbb9}#hp{border-radius:6px;padding:4px}
+#objective{bottom:85px;padding:6px 14px;font-size:14px}
+#world{background-size:100% calc(100% - 82px);background-repeat:no-repeat;background-color:#0a1518}
+#world .pin{top:calc((100% - 139px)*var(--y))!important}
+#world .pin i{width:clamp(36px,5vh,52px)}
+@media(min-width:760px){main:not(.vault):not(.fighting){max-width:720px}#pad button{min-width:110px;font-size:16px}#status{font-size:14px}}
+@media(max-height:660px){#world .pin i{width:29px}#world .pin span{font-size:11px}#walker svg{width:32px;height:43px}.roamer{width:26px}}
+#world{background-position:top center}
+
+.xpbar{border-radius:6px;background:#30403e;overflow:hidden;height:5px;margin:5px auto;max-width:270px}
+.xpbar div{height:100%;background:linear-gradient(90deg,#37b49b,#9ff0c8)}
+.caption{font:13px Arial;color:#b1dacd;margin:5px auto 11px}
+header .caption{font-size:10px;margin:0}header .xpbar{height:3px;margin:2px 0}
+header small{letter-spacing:.6px;font-size:10px}header b{font-size:16px}
+#hero{gap:6px}#hero small{white-space:nowrap}
+.row:disabled{opacity:.72;border-color:#505962}
+.card small{margin-top:4px}
+#hint{font-size:11px}
+@media(max-width:380px){header .face{width:29px;height:29px}header{padding:0 2%}header small{font-size:9px}#pack svg{width:20px}}
+</style>
+<main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
+<header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
+<button id="pack"><svg viewBox="0 0 32 36"><path d="M11 7V3H21V7M5 15Q5 6 16 6T27 15V32H5ZM5 18H27M10 23H22V29H10ZM13 15H19V20H13Z"/></svg><span><b>Inventory</b><small id="count"></small></span></button><button id="money" onclick="townList()"></button></header>
+<div id="title"><small id="chapter"></small><h2 id="place"></h2></div>
+<button id="hit" aria-label="Open chest"></button><div id="prize"></div>
+<footer><small id="speaker"></small><div id="quote" aria-live="polite"></div><button class="primary" id="action">Open chest</button><div id="next"></div></footer><div id="world"></div><nav><button id="mapBtn" onclick="map()"><svg viewBox="0 0 32 32"><path d="M3 6 12 3 21 6 30 3V26L21 30 12 27 3 30ZM12 3V27M21 6V30"/></svg>Map</button><button id="questBtn" onclick="journal()"><svg viewBox="0 0 32 32"><path d="M6 3H27V29H6Q2 29 4 24V6ZM5 24H27M10 10H22M10 15H20"/></svg>Quests</button><button id="vaultBtn" onclick="treasury()"><svg viewBox="0 0 32 32"><path d="M3 14Q3 5 10 5H22Q29 5 29 14V28H3ZM3 15H29M13 13H19V20H13ZM8 5V28M24 5V28"/></svg>Vault</button><button id="sheetBtn" onclick="sheet()"><svg viewBox="0 0 32 32"><path d="M16 3 28 8V16Q28 24 16 30Q4 24 4 16V8ZM16 9V24M10 15H22"/></svg>Heroes</button><button onclick="townList()"><svg viewBox="0 0 32 32"><path d="M3 14 7 4H25L29 14ZM6 14V28H26V14M12 28V19H20V28M11 14 13 4M21 14 19 4"/></svg>Towns</button></nav></main>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><div id="panel"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), heroes=['Elf','Rogue','Hunter','Summoner'], names=['Elowen','Vex','Kellan','Nyra'], stats=[[6,10,8],[8,11,5],[11,8,5],[5,7,12]], traits=['Reads the oldest seals.','Hears the pins turn inside a lock.','Tracks the beast behind the walls.','Knows the names of restless spirits.']
+const loot=['Watchman’s Steel','Wayfarer Hide','The Copper Oath','Heartfire Tonic','Frostbite','Guard of the Tide','The Drowned Star','Atlas of Lost Doors','Sunbreaker','The Griffin Plate','Crown of Ash','Last Ember','Reaper of Hours','Mantle of Dusk','The Wyrm’s Eye','Soul of the Vault'], rar=['Common','Rare','Epic','Legendary','Mythic'],color=['#e4ded0','#77caff','#fb97d3','#ffbf4f','#d194ff'], slots=['Weapon','Armor','Charm','Focus'], route=[4,1,2,7,0,5,8,3,6,10,9,12,11,13,14,15]
+const lines=['Run! Don’t stop. The ice won’t hold them long.','Something just scratched my name into the leather.','This ring was on my finger when I died.','There’s a door on this map that wasn’t here a moment ago.','I’m gonna kill you! …Wait. Why is my sword talking?','Three knocks from inside an empty helm. I knocked back.','Down! This axe is about to split the sunrise.','One sip and I can hear two hearts beating.','The star points down. We’re standing on the sky.','Every king who wore this is whispering the same word.','Hold still. There’s a living bird beneath the gold.','The clock stopped. Keep moving while we still can!','A single feather. Enough to bring the sun back.','Put it on. Even our shadows need to hide.','Don’t blink. That thing just recognized us.','The vault is breathing. We’ve been inside a dragon all along.']
+let s={h:0,n:0,bag:[],gear:[{},{},{},{}]},busy=false,won=false,stored=true
+try{s=JSON.parse(localStorage.nightvault1||'null')||s}catch{}
+
+s.xp??=[0,0,0,0]
+const bossLv=[2,5,9,3],eliteLv=[11,14,20,12],shopLv=[1,4,8],cap=20
+function progress(h=s.h){
+let xp=s.xp[h],lvl=1
+while(lvl<cap&&xp>=50+15*(lvl-1)){xp-=50+15*(lvl-1);lvl++}
+let need=50+15*(lvl-1)
+return {lvl,xp,need,pct:lvl===cap?100:xp*100/need}
+}
+function level(h=s.h){return progress(h).lvl}
+function xpBar(h=s.h){
+let {lvl,xp,need,pct}=progress(h)
+return '<div class="xpbar"><div style="width:'+pct+'%"></div></div><div class="caption">'+(lvl===cap?'Max level':xp+' / '+need+' XP')+'</div>'}
+function gain(amount){
+let old=level()
+if(old===cap)return 'Max level'
+s.xp[s.h]+=amount
+let lv=level(),msg='+'+amount+' XP'
+if(lv>old){
+let town=towns.filter((_,i)=>old<shopLv[i]&&lv>=shopLv[i])
+msg+=' · Level '+lv+(town.length?' · '+town.join(' & ')+' unlocked':'')
+$('hero').animate([{filter:'brightness(3)'},{filter:'none'}],1200)
+}
+return msg}
+const bounty=(i,elite=false)=>30+15*(elite?eliteLv:bossLv)[i]
+function save(){try{localStorage.nightvault1=JSON.stringify(s)}catch{stored=false}}
+const tier=i=>[0,1,3,4][i>>2], position=(i,n)=>'--pos:'+i%n*100/(n-1)+'% '+Math.floor(i/n)*100/(n-1)+'%',face=i=>'<i class="face" style="'+position(i,2)+'"></i>',icon=i=>'<i class="icon" style="'+position(i,4)+';--tone:'+color[tier(i)]+'"></i>'
+const item=k=>s.data[k]?.i??route[k%16],power=(k,h=s.h)=>[3,7,11,16,24][rank(k)]+(s.data[k]?0:Math.floor(k/16)*2)+(item(k)%4===h?4:0),title=k=>s.data[k]?label(rank(k),item(k)%4):loot[item(k)]+(k>=16?' +'+Math.floor(k/16):'')
+function hud(){
+$('hero').innerHTML=face(s.h)+'<span><b>'+names[s.h]+'</b><small>'+heroes[s.h]+' · Lv '+level()+'</small>'+xpBar()+'</span>'
+$('count').textContent=s.bag.length+' / 240'
+$('money').innerHTML=s.gold+' gold<br>'+s.keys+(s.keys===1?' key':' keys')
+if(!won)chestInfo()
+}
+function say(t){$('speaker').textContent=names[s.h]+'  ◆  '+heroes[s.h];$('quote').textContent='“'+t+'”'}
+function ready(){hud();say(['The seal is warm. Something inside remembers me.','Two locks. One heartbeat. Easy.','No tracks going out. Stay close.','The dead are asking us to open it.'][s.h])}
+function lock(b){busy=b;for(let id of ['action','hit','hero','pack'])$(id).disabled=b}
+$('action').onclick=$('hit').onclick=act
+function show(html){$('panel').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
+$('close').onclick=()=>$('modal').close()
+function sheet(h=s.h){
+show('<small>Character sheet</small><h2>Choose your hero</h2><div class="grid">'+heroes.map((v,j)=>'<button onclick="sheet('+j+')" class="card '+(j===h?'chosen':'')+'">'+face(j)+v+'<small>Lv '+level(j)+'</small></button>').join('')+'</div><strong>'+names[h]+' · Level '+level(h)+'</strong>'+xpBar(h)+'<div class="caption">Each level grants 4 power and 8 battle HP.</div><p>'+traits[h]+' '+skill[h]+' · '+effect[h]+'. +4 power from '+slots[h].toLowerCase()+' gear.</p><p>Might '+stats[h][0]+'　 Agility '+stats[h][1]+'　 Spirit '+stats[h][2]+'</p><p>'+slots.map((v,j)=>s.gear[h][j]!=null?title(s.gear[h][j]):v+' —').join('  ·  ')+'</p><button class="primary" onclick="choose('+h+')">Play as '+heroes[h]+'</button>')}
+function choose(h){if(w.hidden){s.h=h;save();vault();hud();return}if(!w.hidden){s.h=h;save();map();return}s.h=h;save();$('modal').close();if(won){won=false;$('game').className='vault ';$('action').textContent='Open chest'}ready()}
+$('hero').onclick=()=>sheet()
+function equipped(k){return s.gear[s.h][item(k)%4]===k}
+function inventory(k=personal()[0]){
+let total=24+bonus()+Object.values(s.gear[s.h]).reduce((a,b)=>a+power(b),0)
+show('<small>'+names[s.h]+' ◆ '+total+' Power</small><h2>Inventory</h2>'+s.bag.length+' / 240 slots'+(s.bag.length>236?' · Need 4 free slots per chest':'')+'<div class="grid" id="bag">'+personal().map(v=>'<button title="'+title(v)+'" class="'+(v===k?'chosen':'')+'" onclick="inspect('+v+',this)">'+icon(item(v))+(equipped(v)?'Equipped':'+'+power(v))+'</button>').join('')+'</div><div id="detail"></div>')
+if(k!=null)inspect(k);else $('detail').textContent='Open a chest or visit a town shop. Switch heroes to manage their gear.'}
+function inspect(k,el){if(el){$('bag').querySelector('.chosen')?.classList.remove('chosen');el.classList.add('chosen')}
+let i=item(k),old=s.gear[s.h][i%4]
+$('detail').innerHTML='<small style="color:'+color[rank(k)]+'">'+rar[rank(k)]+' ◆ '+slots[i%4]+'</small><p>'+title(k)+' · +'+power(k)+' Power'+(old!=null&&old!==k?'　 Current gear +'+power(old):'')+'</p><button onclick="equip('+k+')">'+(equipped(k)?'Unequip':'Equip')+'</button><button onclick="releaseItem('+k+')">Release</button>'}
+function equip(k){if(!personal().includes(k))return;let g=s.gear[s.h],j=item(k)%4;if(equipped(k))delete g[j];else g[j]=k;save();inventory(k)}
+function releaseItem(k){if(!confirm('Remove '+title(k)+' from all heroes and your inventory?'))return;s.bag=s.bag.filter(v=>v!==k);for(let g of s.gear)if(g[item(k)%4]===k)delete g[item(k)%4];delete s.data[k];save();hud();inventory()}
+$('pack').onclick=()=>inventory()
+document.addEventListener('keydown',e=>{if(fight||e.repeat||$('modal').open||busy)return;if(e.code==='Space'){e.preventDefault();act()}if(e.code==='KeyI')inventory();if(e.code==='KeyC')sheet()})
+let c=$('fx'),ctx=c.getContext('2d'),p=[]
+function resize(){c.width=c.clientWidth;c.height=c.clientHeight}resize();window.onresize=resize
+function burst(t){for(let j=0;j<145;j++)p.push({x:c.width/2,y:c.height*.48,u:(Math.random()-.5)*17,v:-Math.random()*12,l:85,t})}
+function draw(){ctx.clearRect(0,0,c.width,c.height)
+if(Math.random()<.55)p.push({x:Math.random()*c.width,y:c.height*Math.random(),u:Math.random()-.5,v:-.7,l:120,t:'#ffba54'})
+for(let a of p){a.x+=a.u;a.y+=a.v;if(a.t!=='#ffba54')a.v+=.17;ctx.globalAlpha=Math.min(.9,a.l--/60);ctx.fillStyle=ctx.shadowColor=a.t;ctx.shadowBlur=7;ctx.fillRect(a.x,a.y,2,3)}
+p=p.filter(a=>a.l>0);requestAnimationFrame(draw)}draw()
+const people=['Mara','Orin','Tess','Bram'], jobs=['Blacksmith','Archivist','Trail scout','Caravan master'], beasts=['Frostfang','The Hollow Knight','Vorr the Red','Old Root'], places=['Crystal Mine','Ruined Abbey','Ember Keep','Thornwood'], quests=['Ice in the forge','The silent bell','A sky of embers','The missing wagon']
+const speech=[
+['That wolf dragged my apprentice into the mine. I found his hammer in the snow. Will you go after him?','How do I track it?','Follow the blue crystals. When the wolf crouches, brace yourself. A good guard gives you time to heal.','You brought him home! Take my whetstone. Orin heard a bell in the old abbey. Go see him.'],
+['Our bell hasn’t rung in a century. Last night it rang thirteen times. Silence the knight before it rings again.','Who was the knight?','Our last bell keeper. He swore to warn us if the dragon woke. That oath has outlived him.','Listen. Birds again. Tess saw what woke him. Find her before the sky turns red.'],
+['Vorr is awake. The old keep is already burning. Can you drive him back beyond the ridge?','Is there a way past the flames?','Watch his chest. When he draws a deep breath, guard. Equip your strongest gear before you climb.','Look up! Just clouds. They’ll tell this story long after we’re gone. The valley is safe.'],
+['A walking oak took my wagon. All I want back is the little wooden horse inside. It’s my daughter’s birthday.','A walking oak?','Old Root. He collects anything made of wood. I once saw him carry off an entire bridge.','You found it! Keep the wagon. I’ve got a birthday to catch.']]
+const skill=['Moonshot','Twin strike','Pierce','Soul drain'],effect=['Heal 14 HP','Double hit','Heavy hit','Heal 22 HP'],w=$('world'),g=$('game')
+s.q??=[0,0,0,0];s.wins??=[0,0,0,0]
+const bonus=()=>4*(level()-1)+s.q.filter(v=>v===3).length*4, strength=()=>24+bonus()+Object.values(s.gear[s.h]).reduce((a,b)=>a+power(b),0)
+const pic=(i,npc=false)=>'<i class="portrait '+(npc?'person':'beast')+'" style="'+position(i,2)+'"></i>'
+const available=i=>i===0||i===3||s.q[i-1]===3
+const state=i=>available(i)?['Talk to '+people[i],'Defeat '+beasts[i],'Return to '+people[i],'Completed'][s.q[i]]:'Finish '+quests[i-1]
+let fight=null
+function map(){
+if(busy)return
+fight=null;lock(false);$('modal').close();won=false;g.className='';w.hidden=false;hud()
+$('action').textContent='Open chest';$('mapBtn').className='on';$('vaultBtn').className=''
+let a=s.q.findIndex(v=>v<3),target=a<0?-1:s.q[a]===1?a:4
+w.innerHTML=[[75,49],[22,29],[75,13],[70,72],[24,65]].map(([x,y],i)=>'<button class="pin '+(target===i?'active':'')+'" style="left:'+x+'%;--y:'+(y/100)+'" onclick="'+(i===4?'village()':'dungeon('+i+')')+'">'+(i===4?pic(target===4?a:0,true):pic(i))+'<span>'+(i===4?'Oakvale':places[i]+' · '+bossLv[i])+(s.wins[i]?' ✓':'')+'</span></button>').join('')+
+'<button id="objective" onclick="'+(a<0?'journal()':s.q[a]===1?'dungeon('+a+')':'talk('+a+')')+'"><small>'+(a<0?'Valley restored':quests[a])+'</small>'+(a<0?'All quests complete · View journal':state(a)+(target===4?' in Oakvale':' · '+places[a]))+'</button>'
+startField()
+}
+function vault(){
+if(busy||fight)return
+$('modal').close();w.hidden=true;g.className='vault';won=false;ready();chestInfo();$('mapBtn').className='';$('vaultBtn').className='on'
+}
+function village(log=false){
+show('<small>'+(log?'Quest journal':'Oakvale village')+'</small><h2>'+(log?'Adventures':'Talk to the locals')+'</h2>'+people.map((v,i)=>'<button class="row" onclick="'+(log&&s.q[i]===1?'dungeon('+i+')':'talk('+i+')')+'">'+pic(i,true)+'<span><small>'+(log?v:jobs[i])+'</small>'+(log?quests[i]:v)+'<br><em style="font-size:14px;color:#ecc992">'+state(i)+'</em></span></button>').join('')+(log?'':choice('shop(0)','Visit Bram’s shop')+choice('townList()','Travel to another town'))+'<p>Each completed quest adds 4 power to every hero.</p>')
+}
+function journal(){village(true)}
+function choice(fn,t){return '<button class="choice" onclick="'+fn+'">'+t+'</button>'}
+function talk(i,more=false){
+let q=s.q[i],d=speech[i]
+show(pic(i,true)+'<small>'+jobs[i]+' · '+quests[i]+'</small><h2>'+people[i]+'</h2><p>“'+(!available(i)?'We need to help '+people[i-1]+' first. Come back when you’ve finished their quest.':more?d[2]:q===3?d[3]:q===2?'You did it! Come closer, '+names[s.h]+'. I have something for you.':d[0])+'”</p>'+
+(!available(i)?choice('talk('+(i-1)+')','Find '+people[i-1]):q===2?choice('finish('+i+')','Complete · 45 XP + 4 party power'):q===3?choice('map()','Back to the valley'):choice('accept('+i+')',q?'Travel to '+places[i]:'Accept quest')+(!more?choice('talk('+i+',true)',d[1]):''))+choice('village()','Meet someone else'))
+}
+function accept(i){s.q[i]=s.wins[i]?2:1;save();map();if(s.q[i]===2)talk(i);else dungeon(i)}
+function finish(i){if(s.q[i]!==2)return;s.q[i]=3;let reward=gain(45);save();map();talk(i);$('panel').insertAdjacentHTML('afterbegin','<strong>'+reward+' · +4 party power</strong>')}
+function dungeon(i){
+show(pic(i)+'<small>'+places[i]+' · Lv '+bossLv[i]+' ◆ '+['Ice tunnels','Bell tower','Dragon roost','Ancient grove'][i]+'</small><h2>'+beasts[i]+'</h2><p>'+['Claw marks lead into the dark. A low growl shakes loose a shower of ice.','A suit of armor steps off its plinth. The bell rope coils around its fist.','A mountain of scales stirs. “One more step, little spark, and you’re ash.”','The trail ends at a wagon tangled in branches. Two golden eyes open.'][i]+'</p><small>'+heroes[s.h]+' · Lv '+level()+' · '+strength()+' power</small><p>'+skill[s.h]+' · '+effect[s.h]+'</p>'+(!available(i)?choice('journal()','Quest required · '+quests[i-1]):!s.q[i]?choice('talk('+i+')','Speak to '+people[i]+' first'):choice('start('+i+')','Fight · '+bounty(i)+' XP · 1 key + '+[30,45,65,35][i]+' gold')+(s.q[i]===2?choice('talk('+i+')','Turn in quest'):''))+(s.wins[i]?choice('start('+i+',false,true)','Lv '+eliteLv[i]+' · '+elites[i]+' · 1 key + 90 gold'):'')+choice('start('+i+',true)','Hunt '+minorNames[i]+' · 24 XP + 12 gold')+choice('sheet()','Change hero'))
+}
+function start(i,minor=false,elite=false){if(elite&&!s.wins[i])return;
+if(!minor&&(!available(i)||!s.q[i]))return
+$('modal').close();g.className='fighting';w.hidden=false
+let lv=elite?eliteLv[i]:minor?1:bossLv[i],max=minor?44:55+lv*14+(elite?35:0),life=95+stats[s.h][0]*2+8*(level()-1)
+fight={i,lv,elite,minor,max,life,hp:life,enemy:max,turn:1,cd:0,atk:Math.round(10+strength()*.28+stats[s.h][1]*.5)}
+$('pack').disabled=$('hero').disabled=true
+w.innerHTML='<div id="battle"><div id="enemy" class="'+(elite?'elite':'')+'"><i id="body" class="beast '+(minor?'minor':'')+' " style="'+position(i,2)+'"></i><div id="health">Lv '+lv+' · '+(elite?'Elite · '+elites[i]:minor?minorNames[i]:'Boss · '+beasts[i])+'<div class="meter"><div id="red"></div></div><small id="intent"></small></div><button id="escape" onclick="map()">Retreat</button></div><div id="moves"><small id="life"></small><div class="meter"><div id="green"></div></div><p id="report" aria-live="polite"></p><section><button onclick="move(0)">Strike<small>Attack</small></button><button id="cast" onclick="move(1)"></button><button onclick="move(2)">Guard<small>Heal 12</small></button></section></div></div>'
+paint('Watch incoming damage. Guard to soften big hits.')
+}
+function damage(){return (fight.minor?8:10+Math.ceil(fight.lv*1.6))*(fight.turn%(fight.elite?[2,3,3,4][fight.i]:3)?1:2)}
+function paint(msg){
+let f=fight
+$('red').style.width=f.enemy/f.max*100+'%';$('green').style.width=f.hp/f.life*100+'%'
+$('intent').textContent=f.enemy+' HP  ·  '+(f.turn%(f.elite?[2,3,3,4][f.i]:3)?'Attack':['Frost bite','Cleave','Dragon fire','Root crush'][f.i])+' −'+damage()
+$('life').textContent=names[s.h]+'  ◆  '+f.hp+' / '+f.life+' HP'
+$('cast').innerHTML=skill[s.h]+'<small>'+(f.cd?f.cd+' turns':effect[s.h])+'</small>'
+$('report').textContent=msg
+document.querySelectorAll('#moves button,#escape').forEach(b=>b.disabled=busy||b.id==='cast'&&!!f.cd)
+}
+function move(m){
+if(busy||!fight||m===1&&fight.cd)return
+let f=fight,i=f.i,hit=Math.round(f.atk*(m===2?.36:m===1?[1.6,2,2.15,1.45][s.h]:1)),heal=m===2?12:m===1?[14,0,0,22][s.h]:0
+busy=true;f.enemy=Math.max(0,f.enemy-hit);f.hp=Math.min(f.life,f.hp+heal)
+f.cd=m===1?2:Math.max(0,f.cd-1)
+$('body').className=(f.minor?'minor ':'')+'beast impact';$('enemy').insertAdjacentHTML('beforeend','<b>−'+hit+'</b>')
+let msg=(m===1?skill[s.h]:m===2?'Shield bash':'Strike')+' dealt '+hit+'. '
+paint(msg)
+setTimeout(()=>{
+if(!f.enemy)return victory(f)
+$('body').className=(f.minor?'minor ':'')+'beast lunge'
+let loss=m===2?Math.ceil(damage()*.18):damage()
+f.hp=Math.max(0,f.hp-loss);f.turn++;paint(msg+'You took '+loss+'.')
+setTimeout(()=>{busy=false
+if(!f.hp){map();show('<small>Retreat</small><h2>Back at camp</h2><p>Your party recovered. Try guarding on heavy attacks or equip stronger gear.</p>'+choice('start('+i+','+f.minor+','+f.elite+')','Try again')+choice('inventory()','Equip gear'));return}
+$('body').className=(f.minor?'minor ':'')+'beast';$('enemy').querySelector('b').remove();paint(msg+'You took '+loss+'.')
+},330)
+},380)}
+const rollChest=()=>Math.floor(Math.random()*5)
+s.gold??=0;s.keys??=s.wins.reduce((a,b)=>a+b,0);s.stock??=Array.from({length:12},rollChest);s.data??={};s.serial??=s.n
+let selected=0
+const rank=k=>s.data[k]?.r??tier(item(k)),owner=k=>s.data[k]?.h,personal=()=>s.bag.filter(k=>owner(k)==null||owner(k)===s.h)
+const art=(r,j)=>[0,4,4,8,12][r]+j
+function label(r,j){return (r===2?'Astral ':'')+loot[art(r,j)]}
+function give(r,j,h){
+let k=s.serial++;s.data[k]={r,h,i:art(r,j)};s.bag.unshift(k)
+let old=s.gear[h][j]
+if(old==null||power(k,h)>power(old,h))s.gear[h][j]=k
+return k
+}
+function cash(){return s.gold+' gold · '+s.keys+' key'+(s.keys===1?'':'s')}
+function treasury(){
+if(busy||fight)return
+show('<small>'+cash()+'</small><h2>Hall of keys</h2><p>One boss key opens one chest. Each hero gets a piece of gear. Opened chests refill immediately.</p><div class="stock">'+s.stock.map((r,j)=>'<button onclick="selectChest('+j+')" style="color:'+color[r]+'"><svg viewBox="0 0 32 32"><path d="M3 14Q3 5 10 5H22Q29 5 29 14V28H3ZM3 15H29M13 13H19V20H13ZM8 5V28M24 5V28"/></svg>'+rar[r]+'</button>').join('')+'</div>'+(!s.keys?choice('bossList()','Find a boss for a key'):'')+'<small>'+s.n+' chests opened</small>')
+}
+function selectChest(j){selected=j;vault();hud()}
+function chestInfo(){
+let r=s.stock[selected]
+$('chapter').textContent='Chest '+(selected+1)+' of 12 · '+s.keys+(s.keys===1?' key':' keys')
+$('place').innerHTML='<span style="color:'+color[r]+'">'+rar[r]+' chest</span>'
+$('next').textContent='1 boss key · 4 party items'
+$('action').textContent=s.keys?'Use key & open':'Find a boss'
+}
+function act(){
+if(busy||!w.hidden||$('modal').open)return
+if(won)return treasury()
+if(!s.keys)return bossList()
+if(s.bag.length>236)return show('<h2>Make space</h2><p>Free '+(s.bag.length-236)+' more slots for the party. Your key is safe.</p>'+choice('inventory()','Manage inventory'))
+lock(true);let r=s.stock[selected],j=s.n%4
+g.className='vault shake';$('action').textContent='Turning key…'
+setTimeout(()=>{g.classList.add('open');burst(color[r])},420)
+setTimeout(()=>{
+s.keys--;s.n++;s.stock[selected]=rollChest()
+let rewards=heroes.map((_,h)=>give(r,(h+j)%4,h))
+save();hud();won=true
+$('prize').innerHTML='<small style="color:'+color[r]+'">'+rar[r]+' ◆ Party loot</small>'+rewards.map((k,h)=>'<div class="drop">'+icon(item(k))+'<span><small>'+heroes[h]+' · +'+power(k,h)+' power</small>'+title(k)+'</span></div>').join('')
+g.className='vault open win';say(['Four seals. Four names. Nobody walks away empty-handed.','Vex, leave the hinges. We’ve got what we came for.','Run! Don’t stop until we’re past the gate!','The vault knows every one of us.'][j])
+$('action').textContent='Choose another chest';$('next').textContent=stored?'Stronger gear equipped · '+s.keys+(s.keys===1?' key left':' keys left'):'Session only · Saving unavailable';lock(false)
+},880)}
+const towns=['Oakvale','Highwater','Sunreach'],sellers=[3,1,0],goods=[[[0,1,12],[1,0,25],[1,3,32]],[[2,2,48],[2,0,55],[3,1,85]],[[3,3,95],[4,0,145],[4,2,160],[4,1,155]]]
+function townList(){
+if(busy||fight)return
+show('<small>'+cash()+'</small><h2>Valley towns</h2><strong>'+names[s.h]+' · Level '+level()+'</strong>'+xpBar()+''+towns.map((t,i)=>'<button class="row" onclick="shop('+i+')">'+pic(sellers[i],true)+'<span><small>'+t+' · Lv '+shopLv[i]+(level()<shopLv[i]?' · Locked':' · Open')+'</small>'+['Bram’s Trading Post','Orin’s Curios','Mara’s Forge'][i]+'</span></button>').join('')+choice('village()','Talk to the locals in Oakvale')+choice('bossList()','Boss hunts'))
+}
+function shop(t,msg=''){
+let n=sellers[t],locked=level()<shopLv[t]
+show('<small>'+towns[t]+' · '+cash()+'</small>'+pic(n,true)+'<h2>'+people[n]+'’s shop</h2><p>'+(locked?'Reach level '+shopLv[t]+' to shop here. You can preview the gear below.':msg||['“Just in from the eastern road. Take a look.”','“Books, blades and a few things that glow.”','“Every edge tested against dragon scales.”'][t])+'</p><small>Buying for '+names[s.h]+' · Lv '+level()+'</small>'+goods[t].map(([r,j,cost],idx)=>'<button class="row" '+(locked?'disabled':'')+' onclick="buy('+t+','+idx+')">'+icon(art(r,j))+'<span><small style="color:'+color[r]+'">'+rar[r]+' · '+cost+' gold</small>'+label(r,j)+'</span></button>').join('')+choice('townList()','Other towns'))
+}
+function buy(t,idx){
+if(level()<shopLv[t])return shop(t);let [r,j,cost]=goods[t][idx]
+if(s.gold<cost)return shop(t,'Earn '+(cost-s.gold)+' more gold by defeating monsters.')
+if(s.bag.length>=240)return shop(t,'Your pack is full.')
+if(personal().some(k=>rank(k)===r&&item(k)===art(r,j)))return shop(t,'You already own that item.')
+s.gold-=cost;let k=give(r,j,s.h);save();hud();shop(t,title(k)+(equipped(k)?' equipped by ':' bought for ')+names[s.h]+'.')
+}
+const elites=['Moonfang','The Crimson Guard','Vorr the Deathless','Thorn King'],minorNames=['Icefang pup','Crypt sentry','Cinder drake','Briar spirit']
+function bossList(){
+if(busy||fight)return
+map()
+show('<small>'+cash()+'</small><h2>Boss hunts</h2><p>Every boss victory earns one key, even on repeat hunts.</p>'+beasts.map((v,i)=>'<button class="row" onclick="dungeon('+i+')">'+pic(i)+'<span><small>'+places[i]+' · Level '+bossLv[i]+'</small>'+v+' · '+[30,45,65,35][i]+' gold</span></button>').join(''))
+}
+function victory(f){
+let i=f.i,coins=f.elite?90:f.minor?12:[30,45,65,35][i]
+busy=false;s.gold+=coins;let reward=gain(f.minor?24:bounty(i,f.elite))
+if(!f.minor){s.keys++;s.wins[i]++;if(s.q[i]===1)s.q[i]=2}
+save();map()
+show(pic(i)+'<small>'+places[i]+'</small><h2>Victory</h2><strong>'+reward+'</strong>'+xpBar()+'<strong>+'+coins+' gold'+(f.minor?'':' · +1 boss key')+'</strong><p>'+(f.elite?elites[i]:f.minor?minorNames[i]:beasts[i])+' defeated. You have '+cash()+'.</p>'+(!f.minor&&s.q[i]===2?choice('talk('+i+')','Return to '+people[i]):'')+(f.minor?choice('dungeon('+i+')','Challenge the boss'):choice('treasury()','Choose a chest'))+choice('townList()','Visit the shops'))
+}
+save()
+const keys=new Set(),spells=['Starfire','Shadow bolt','Storm shot','Soul flare'],hues=['#6effc5','#ff867c','#78dfff','#d7a2ff']
+let wild,walking=false
+function resetInput(){keys.clear();if(wild){wild.dx=wild.dy=0;wild.held=false}}
+window.addEventListener('blur',resetInput)
+document.addEventListener('visibilitychange',resetInput)
+const field=()=>wild&&!fight&&!busy&&!w.hidden&&!$('modal').open&&!document.hidden&&wild.node.isConnected
+window.addEventListener('keydown',e=>{
+if(!field()||!['KeyW','KeyS','KeyA','KeyD','Space','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))return
+e.preventDefault();keys.add(e.code)
+if(!e.repeat&&e.code==='KeyQ')cast(true)
+if(!e.repeat&&e.code==='KeyE')interact()
+},true)
+window.addEventListener('keyup',e=>keys.delete(e.code))
+function interact(){
+let pins=[...w.querySelectorAll('.pin')],r=w.getBoundingClientRect(),a=wild
+let closest=pins.map(p=>{let b=p.getBoundingClientRect();return [Math.hypot(b.x+b.width/2-r.x-a.x,b.y+b.height/2-r.y-a.y),p]}).sort((a,b)=>a[0]-b[0])[0]
+if(closest[0]<78)closest[1].click();else notice('Move closer to a landmark')
+}
+function notice(t){$('hint').textContent=t;wild.hint=2.2}
+function spot(n,x,y){n.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px) translate(-50%,-50%)'}
+function startField(){
+resetInput()
+let hue=hues[s.h]
+w.insertAdjacentHTML('beforeend','<div id="terrain"><div id="walker"><svg viewBox="0 0 46 60"><ellipse cx="22" cy="54" rx="17" ry="5" fill="#0009" stroke="none"/><g stroke="#120f16" stroke-width="2.2" stroke-linejoin="round"><path fill="'+hue+'" d="M13 25 4 48 20 45 34 50 31 24Z"/><path class="leg" stroke-width="7" d="M17 40V52H14"/><path class="leg back" stroke-width="7" d="M26 40V52H29"/><path fill="#523125" d="M10 29 15 22H29L35 31 30 34 31 43H13L14 34 8 38 5 34Z"/><path stroke="#f4bb57" d="M14 36H29M37 49 39 18"/><path fill="'+hue+'" d="M39 9 44 16 39 23 34 16Z"/><path fill="'+hue+'" d="M7 21Q6 7 21 2Q36 8 33 23L23 30 9 26Z"/><path fill="#171526" d="M10 21Q18 7 31 18L29 25 18 27Z"/><path stroke="white" d="M15 20H18M23 20H26"/></g></svg></div></div><div id="pad"><div id="stick"><i></i></div><div id="status"><div id="hp"></div><div id="hint">WASD · Space · Q · E</div></div><button id="bolt">'+spells[s.h]+'<small>Space</small></button><button id="nova">Nova<small>Q</small></button></div>')
+let node=$('terrain'),W=node.clientWidth,H=node.clientHeight
+wild={node,W,H,x:W*.46,y:H*.71,hp:100,dx:0,dy:0,held:false,cd:0,nova:0,hurt:0,hint:3,time:0,mobs:[],shots:[],hue,awake:false}
+w.style.setProperty('--magic',hue)
+for(let [i,x,y] of [[0,.59,.5],[1,.15,.15],[2,.89,.32],[3,.21,.87]]){
+let el=document.createElement('div');el.className='roamer';el.innerHTML=pic(i)+'<div></div>';node.append(el)
+wild.mobs.push({el,x:x*W,y:y*H,u:x,v:y,hp:65,i,dead:0})
+}
+let stick=$('stick'),finger
+function drag(e){
+if(e.pointerId!==finger)return
+let b=stick.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,d=Math.max(22,Math.hypot(x,y))
+wild.dx=x/d;wild.dy=y/d;stick.firstChild.style.transform='translate('+x/d*18+'px,'+y/d*18+'px)'
+}
+stick.onpointerdown=e=>{finger=e.pointerId;stick.setPointerCapture(finger);drag(e)}
+stick.onpointermove=drag;stick.onlostpointercapture=()=>{finger=null;wild.dx=wild.dy=0;stick.firstChild.style.transform=''}
+$('bolt').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);wild.held=true;cast(false)}
+$('bolt').onlostpointercapture=()=>wild.held=false
+$('bolt').onclick=e=>{if(!e.detail)cast(false)}
+$('nova').onclick=()=>cast(true)
+spot($('walker'),wild.x,wild.y)
+}
+function flash(x,y,r){
+let n=document.createElement('div');n.className='wave';n.style.cssText='left:'+x+'px;top:'+y+'px;width:'+r*2+'px';wild.node.append(n);setTimeout(()=>n.remove(),460)
+}
+function hurtMob(m,damage){
+if(m.dead)return
+m.hp-=damage;m.el.lastChild.style.width=Math.max(0,m.hp/65*100)+'%'
+m.el.animate([{filter:'brightness(4)'},{filter:'none'}],220)
+if(m.hp<=0){
+flash(m.x,m.y,36);m.dead=10;m.el.hidden=true;s.gold+=12;let earned=gain(18);save();hud();notice('+12 gold · '+earned);wild.hp=Math.min(100,wild.hp+12)
+}}
+function cast(big){
+if(!field())return
+let a=wild;if(big?a.nova>0:a.cd>0)return
+let dist=m=>Math.hypot(m.x-a.x,m.y-a.y),list=a.mobs.filter(m=>!m.dead).sort((l,r)=>dist(l)-dist(r))
+a.awake=true
+if(big){
+a.nova=5;flash(a.x,a.y,145)
+for(let m of list)if(dist(m)<=145)hurtMob(m,54+strength()*.4)
+return
+}
+if(!list.length)return
+a.cd=.43
+let el=document.createElement('div');el.className='shot';a.node.append(el);spot(el,a.x,a.y)
+a.shots.push({x:a.x,y:a.y,el,m:list[0]})
+}
+let prev=0
+function loop(now){
+requestAnimationFrame(loop)
+let dt=Math.min(.045,(now-prev)/1000);prev=now
+if(!field()){resetInput();return}
+let a=wild,W=a.node.clientWidth,H=a.node.clientHeight
+if(!W||!H)return
+if(W!==a.W||H!==a.H){for(let p of [a,...a.mobs]){p.x*=W/a.W;p.y*=H/a.H}a.W=W;a.H=H}
+let held=(k,v)=>+(keys.has(k)||keys.has(v)),x=a.dx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),y=a.dy+held('KeyS','ArrowDown')-held('KeyW','ArrowUp'),len=Math.max(1,Math.hypot(x,y))
+a.time+=dt;a.cd-=dt;a.nova-=dt;a.hurt-=dt;a.hint-=dt
+if(x||y)a.awake=true
+a.x=Math.max(16,Math.min(W-16,a.x+x/len*165*dt));a.y=Math.max(23,Math.min(H-20,a.y+y/len*165*dt))
+spot($('walker'),a.x,a.y);$('walker').classList.toggle('moving',!!(x||y))
+if(x)$('walker').firstChild.style.scale=x<0?'-1 1':'1 1'
+if(keys.has('Space')||a.held)cast(false)
+for(let m of a.mobs){
+if(m.dead){m.dead-=dt;if(m.dead>0)continue;m.dead=0;m.hp=65;m.x=m.u*W;m.y=m.v*H;m.el.hidden=false;m.el.lastChild.style.width='100%'}
+let d=Math.hypot(a.x-m.x,a.y-m.y),chase=a.awake&&d<130
+let vx=(chase?a.x:m.u*W+25*Math.sin(a.time+m.i))-m.x,vy=(chase?a.y:m.v*H+24*Math.cos(a.time*.8+m.i))-m.y
+let f=Math.min(1,dt*(chase?44:19)/Math.max(1,Math.hypot(vx,vy)))
+m.x+=vx*f;m.y+=vy*f;spot(m.el,m.x,m.y)
+if(chase&&d<29&&a.hurt<=0){a.hp-=10;a.hurt=.95;$('walker').animate([{filter:'brightness(3) drop-shadow(0 0 9px red)'},{filter:'none'}],400)
+if(a.hp<=0){map();show('<small>Oakvale</small><h2>Back at camp</h2><p>Recovered with all your gear and gold. Hold Space to cast while moving.</p>'+choice('map()','Explore again'));return}}
+}
+a.shots=a.shots.filter(p=>{
+let m=p.m,dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)
+if(m.dead||d<dt*450+13){p.el.remove();if(!m.dead)hurtMob(m,23+strength()*.3);return false}
+p.x+=450*dt*dx/d;p.y+=450*dt*dy/d;spot(p.el,p.x,p.y);return true
+})
+$('hp').textContent=a.hp+' HP';$('hp').style.background='linear-gradient(90deg,#18624f '+a.hp+'%,#47202a '+a.hp+'%)'
+$('nova').disabled=a.nova>0;$('nova').firstElementChild.textContent=a.nova>0?Math.ceil(a.nova)+'s':'Q'
+if(a.hint<=0)$('hint').textContent=a.awake?'Hold to cast · Q burst':'WASD to walk · E to enter'
+}
+requestAnimationFrame(loop)
+
+map()
+</script></html>
+
+
+
