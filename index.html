@@ -253,6 +253,25 @@ main:not(.raid):not(.fighting) #world[data-realm="1"]{background-position:left t
 #crew{z-index:4}
 #crew span{box-shadow:0 1px 5px black}
 #modal{scrollbar-width:thin}
+
+#ally,#crew{display:none!important}
+#champ{position:absolute;bottom:37px;left:13%;z-index:2}
+#champ i.face{position:static;display:block;translate:none;width:58px;height:58px;animation:none;border:2px solid #ffdc91;box-shadow:0 0 16px #020711}
+#champ.focused i{box-shadow:0 0 20px #41f8ff}
+#body{transition:left .35s}
+#intent{letter-spacing:.4px;font-size:13px}
+#moves #evade{background:#15324d;border-color:#8dc5f7}
+#moves section button{min-width:0;font-size:14px}
+#carousel{position:absolute;z-index:9;width:min(94%,710px);top:44%;left:50%;translate:-50% -50%;background:#080f1af7;border:1px solid var(--shine);box-shadow:0 14px 54px #000;border-radius:9px;padding:16px 0;text-align:center;pointer-events:none}
+#carousel section{overflow:hidden;position:relative;margin:12px auto;mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+#carousel section:after{content:'';position:absolute;inset:0 auto 0 calc(50% - 49px);width:96px;border:2px solid #ffdf85;box-shadow:0 0 19px #ffca5770,inset 0 0 12px #ffca5766}
+#carousel section div{display:flex;margin-left:50%;width:max-content;animation:slideLoot 2.48s cubic-bezier(.12,.6,.16,1) both}
+#carousel article{flex:none;width:96px;margin:4px;background:linear-gradient(#151b28,#273045);border-bottom:4px solid var(--shine);padding:9px 0;font:15px Georgia;color:white}
+#carousel i{display:block;margin:0 auto 8px}
+#carousel strong{color:var(--shine);animation:appearLoot .28s 2.43s both}
+@keyframes slideLoot{from{transform:translateX(-52px)}to{transform:translateX(-2132px)}}
+@keyframes appearLoot{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#carousel section div{animation-duration:.01s}}
 </style>
 <main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
 <header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
@@ -365,7 +384,7 @@ const speech=[
 const skill=['Moonshot','Twin strike','Pierce','Soul drain'],effect=['Heal 14 HP','Double hit','Heavy hit','Heal 22 HP'],w=$('world'),g=$('game')
 s.q??=[0,0,0,0];s.wins??=[0,0,0,0]
 const bonus=()=>4*(level()-1)+s.q.filter(v=>v===3).length*4, strength=()=>24+bonus()+Object.values(s.gear[s.h]).reduce((a,b)=>a+power(b),0)
-const pic=(i,npc=false)=>'<i class="portrait '+(npc?'person':i>=4?'abyss':'beast')+'" style="'+position(i%4,2)+'"></i>'
+const pic=(i,npc=false)=>i>=8?nightArt(i):'<i class="portrait '+(npc?'person':i>=4?'abyss':'beast')+'" style="'+position(i%4,2)+'"></i>'
 const available=i=>i===0||i===3||s.q[i-1]===3
 const state=i=>available(i)?['Talk to '+people[i],'Defeat '+beasts[i],'Return to '+people[i],'Completed'][s.q[i]]:'Finish '+quests[i-1]
 let fight=null
@@ -398,52 +417,84 @@ function finish(i){if(s.q[i]!==2)return;s.q[i]=3;let reward=gain(45);save();map(
 function dungeon(i){
 show(pic(i)+'<small>'+places[i]+' · Lv '+bossLv[i]+' ◆ '+['Ice tunnels','Bell tower','Dragon roost','Ancient grove'][i]+'</small><h2>'+beasts[i]+'</h2><p>'+['Claw marks lead into the dark. A low growl shakes loose a shower of ice.','A suit of armor steps off its plinth. The bell rope coils around its fist.','A mountain of scales stirs. “One more step, little spark, and you’re ash.”','The trail ends at a wagon tangled in branches. Two golden eyes open.'][i]+'</p><small>'+heroes[s.h]+' · Lv '+level()+' · '+strength()+' power</small><p>'+skill[s.h]+' · '+effect[s.h]+'</p>'+preview(i)+(!available(i)?choice('journal()','Quest required · '+quests[i-1]):!s.q[i]?choice('talk('+i+')','Speak to '+people[i]+' first'):choice('start('+i+')','Fight · '+Math.round(bounty(i)*pay())+' XP · 1 key + '+Math.round(goldDrop[i]*pay())+' gold')+(s.q[i]===2?choice('talk('+i+')','Turn in quest'):''))+(s.wins[i]?choice('start('+i+',false,true)','Lv '+eliteLv[i]+' · '+elites[i]+' · Heavy −'+threat(i,true).smash+' · 1 key + '+Math.round(90*pay())+' gold'):'')+choice('start('+i+',true)','Hunt '+minorNames[i]+' · '+Math.round(24*pay())+' XP + '+Math.round(12*pay())+' gold')+choice('sheet()','Change hero'))
 }
-function start(i,minor=false,elite=false){if(elite&&!s.wins[i])return;
-if(i>=4?!huntOpen(i):!minor&&(!available(i)||!s.q[i]))return
+function nightArt(i){
+let n=i-8
+return '<i class="portrait warden crown" style="--pos:'+n%3*50+'% '+Math.floor(n/3)*100+'%;filter:hue-rotate(105deg)"></i>'
+}
+function start(i,minor=false,elite=false,rift=null){if(elite&&!s.wins[i])return;
+if(!rift&&(i>=4?!huntOpen(i):!minor&&(!available(i)||!s.q[i])))return
 $('modal').close();g.className='fighting';w.hidden=false
 let t=threat(i,elite),lv=minor?1:t.lv,max=minor?Math.round(44*danger()):t.max,life=lifeMax()
-fight={i,lv,t,mp:mpMax(),saved:false,elite,minor,max,life,hp:life,enemy:max,turn:1,cd:0,atk:Math.round(10+strength()*.28+val(0)*.75+val(1)*.3)}
-$('pack').disabled=$('hero').disabled=true
-w.innerHTML='<div id="battle"><div id="enemy" class="'+(i>=4?'deep':elite?'elite':'')+'"><i id="body" class="beast '+(minor?'minor':'')+' " style="'+position(i%4,2)+'"></i><div id="health">Lv '+lv+' · '+(elite?'Elite · '+elites[i]:minor?minorNames[i]:'Boss · '+beasts[i])+'<div class="meter"><div id="red"></div></div><small id="intent"></small></div><button id="escape" onclick="map()">Retreat</button></div><div id="moves"><small id="life"></small><div class="meter"><div id="green"></div></div><p id="report" aria-live="polite"></p><section><button onclick="move(0)">Strike<small>Attack</small></button><button id="cast" onclick="move(1)"></button><button onclick="move(2)">Guard<small>Heal 12</small></button></section></div></div>'
-$('enemy').insertAdjacentHTML('beforeend','<div id="companion">'+animal(3)+' Rune '+(s.h===3?s.familiar.map((n,i)=>n?animal(i):'').join(''):'')+'</div>');$('moves').insertAdjacentHTML('afterbegin',belt()+'<small id="combatfx"></small>');paint(minor?'Win to earn XP and gold.':'Guard heavy hits. Second Wind restores 12% HP once at critical health.')
+if(rift){
+lv=rift.lv;life=wild.life
+max=Math.ceil((83+lv*12)*rift.scale*danger())
+let hit=Math.ceil((10+lv*1.19)*danger()*rift.armor*rift.scale)
+t={lv,max,hit,smash:Math.ceil(2.55*hit)}
 }
+fight={rift,dodge:0,focus:false,i,lv,t,mp:mpMax(),saved:false,elite,minor,max,life,hp:life,enemy:max,turn:1,cd:0,atk:Math.round(10+strength()*.28+val(0)*.75+val(1)*.3)}
+$('pack').disabled=$('hero').disabled=true
+if(rift)Object.assign(fight,{hp:wild.hp,mp:wild.mp,saved:wild.saved,atk:Math.round(fight.atk*rift.boost),agile:rift.delay<1})
+w.innerHTML='<div id="battle"><div id="enemy" class="'+(i>=4?'deep':elite?'elite':'')+'"><i id="body" class="beast '+(minor?'minor':'')+' " style="'+position(i%4,2)+'"></i><div id="health">Lv '+lv+' · '+(rift?wardens[rift.i]:elite?'Elite · '+elites[i]:minor?minorNames[i]:'Boss · '+beasts[i])+'<div class="meter"><div id="red"></div></div><small id="intent"></small></div><button id="escape" onclick="map()">Retreat</button></div><div id="moves"><small id="life"></small><div class="meter"><div id="green"></div></div><p id="report" aria-live="polite"></p><section><button onclick="move(0)">Strike<small>Attack</small></button><button id="cast" onclick="move(1)"></button><button onclick="move(2)">Guard<small>Heal 12</small></button><button id="evade" onclick="move(3)">Dodge</button></section></div></div>'
+let n=rift?rift.i:i-8
+if(n>=0){
+let body=$('body')
+body.style.background='url(asset-'+(rift&&n<6?9:11)+'.png) '+n%3*50+'% '+Math.floor(n%6/3)*100+'% / 300% 200%'
+if(!rift)body.style.filter='hue-rotate(105deg)'
+}
+$('enemy').insertAdjacentHTML('beforeend','<div id="champ">'+face(s.h)+'</div><div id="companion">'+animal(3)+' Rune '+(s.h===3?s.familiar.map((n,i)=>n?animal(i):'').join(''):'')+'</div>');$('moves').insertAdjacentHTML('afterbegin',belt()+'<small id="combatfx"></small>');paint(minor?'Win to earn XP and gold.':'Dodge heavy hits. Spells hit through evasion.')
+}
+function evading(f){return !f.minor&&!isHeavy(f)&&!f.focus&&(f.turn+(f.rift?.i??f.i))%3!==0}
 function damage(){return Math.ceil((fight.minor?8*danger():isHeavy(fight)?fight.t.smash:fight.t.hit)*(fight.ail?.[1]?.75:1))}
 function paint(msg){
 let f=fight
 $('red').style.width=f.enemy/f.max*100+'%';$('green').style.width=f.hp/f.life*100+'%'
 $('intent').className=isHeavy(f)?'danger':''
-$('intent').textContent=f.enemy+' HP · '+(isHeavy(f)?'HEAVY · '+moves[f.i]:'Attack')+' −'+damage()
+let heavy=isHeavy(f),evade=evading(f)
+$('intent').textContent='T'+f.turn+' · '+f.enemy+' HP · '+(heavy?(f.rift?curses[f.rift.i]:moves[f.i]):evade?'Sidestep + slash':'Rush')+' −'+damage()
+$('evade').innerHTML='Dodge<small>'+(f.dodge?f.dodge+' turn':'Counter')+'</small>'
+$('evade').disabled=!!f.dodge
+$('champ').classList.toggle('focused',!!f.focus)
+$('body').style.left=evade?'59%':heavy?'45%':'50%'
 $('life').textContent=names[s.h]+'  ◆  '+f.hp+' / '+f.life+' HP'+(f.minor?'':f.saved?' · Wind used':' · Wind ready')
 $('cast').innerHTML=skill[s.h]+'<small>'+(f.cd?f.cd+' turns':effect[s.h])+'</small>'
 $('report').textContent=msg
-document.querySelectorAll('#moves button,#escape').forEach(b=>b.disabled=busy||b.id==='cast'&&(!!f.cd||f.mp<25));refreshBelt(f);$('combatfx').textContent='Rune +'+petPower()+' · '+(statusText(f)||'Skill costs 25 MP')+(f.burn?' · Burning':'')
+document.querySelectorAll('#moves button,#escape').forEach(b=>b.disabled=busy||b.id==='evade'&&!!f.dodge||b.id==='cast'&&(!!f.cd||f.mp<25));refreshBelt(f);$('combatfx').textContent='Rune +'+petPower()+' · '+(f.focus?'Counter ready ×2':evade?'Evasive · use spell or guard':statusText(f)||'Skill costs 25 MP')+(f.burn?' · Burning':'')
 }
 function move(m){
-if(busy||!fight||m===1&&(fight.cd||fight.mp<25))return
+if(busy||!fight||m===3&&fight.dodge||m===1&&(fight.cd||fight.mp<25))return
 let f=fight,i=f.i,hit=Math.round(f.atk*(m===2?.36:m===1?[1.6,2,2.15,1.45][s.h]:1)),heal=m===2?12:m===1?[14,0,0,22][s.h]:0
-let id=fxFor(s.gear[s.h][0])
+let miss=evading(f)&&m===0, counter=f.focus&&m<2
+if(m===3||miss)hit=0
+if(counter){hit*=2;f.focus=false}
+f.dodge=m===3?(f.agile?1:2):Math.max(0,f.dodge-1)
+let id=m<2&&!miss?fxFor(s.gear[s.h][0]):null
 for(let key in f.ail||{})if(--f.ail[key]<=0)delete f.ail[key]
-if(m!==2){addStatus(f,id);if(id===5)heal+=6;if(id===6)hit=Math.ceil(hit*1.22)}
+if(m<2&&!miss){addStatus(f,id);if(id===5)heal+=6;if(id===6)hit=Math.ceil(hit*1.22)}
 applyPets(f)
 $('companion').animate([{translate:'0 0'},{translate:'16px -16px'},{translate:'0 0'}],350);hit+=tickEffects(f)+petPower()+(id===4&&m!==2?9:0)+(m===1?Math.floor(val(2)*.85):0)
 f.mp=m===1?f.mp-25:Math.min(mpMax(),f.mp+5+Math.ceil(val(3)*.4))
 busy=true;f.enemy=Math.max(0,f.enemy-hit);f.hp=Math.min(f.life,f.hp+heal)
 f.cd=m===1?2:Math.max(0,f.cd-1)
 $('body').className=(f.minor?'minor ':'')+'beast impact';$('enemy').insertAdjacentHTML('beforeend','<b>−'+hit+'</b>')
-let msg=(m===1?skill[s.h]:m===2?'Shield bash':'Strike')+' dealt '+hit+'. '
+if(miss)$('body').animate([{transform:'none'},{transform:'translateX(23%) skew(-8deg)'},{transform:'none'}],370)
+$('champ').animate([{transform:'none'},{transform:m===3?'translateX(-35px)':m===2?'scale(1.16)':'translate(46px,-30px)'},{transform:'none'}],360)
+let msg=(miss?'Dodged! Allies':m===3?'Allies':counter?'Counter':m===1?skill[s.h]:m===2?'Shield bash':'Strike')+' dealt '+hit+'. '
 paint(msg)
 setTimeout(()=>{
 if(!f.enemy)return victory(f)
 $('body').className=(f.minor?'minor ':'')+'beast lunge'
-let loss=m===2?Math.ceil(damage()*.18):damage()
+let side=(f.i+f.turn)%2?1:-1
+$('body').animate([{transform:'none'},{transform:'translate('+side*14+'%,-5%) scale(.88)'},{transform:'translate(-9%,9%) scale(1.28)'},{transform:'none'}],335)
+if(m===3){f.focus=true;$('champ').animate([{translate:'0'},{translate:'-34px -45px'},{translate:'0'}],345)}
+let loss=m===3?0:m===2?Math.ceil(damage()*.18):damage()
 if(f.burn){loss+=3;f.burn--}
-if(isHeavy(f)&&m!==2)f.burn=2
+if(isHeavy(f)&&m<2)f.burn=2
 let regained=receive(f,loss,isHeavy(f))
-let report=regained?'Second Wind! +'+regained+' HP after '+loss+' damage.':msg+'You took '+loss+'.'
+let report=regained?'Second Wind! +'+regained+' HP after '+loss+' damage.':msg+(m===3?'Evaded! Counter ready.':'You took '+loss+'.')
 if(regained)$('moves').animate([{background:'#256f59'},{background:'transparent'}],1200)
 f.turn++;paint(report)
 setTimeout(()=>{busy=false
-if(!f.hp){map();show('<small>Retreat</small><h2>Back at camp</h2><p>Your party recovered. Try guarding on heavy attacks or equip stronger gear.</p>'+choice('start('+i+','+f.minor+','+f.elite+')','Try again')+choice('inventory()','Equip gear'));return}
+if(!f.hp){map();if(f.rift)return brief(f.rift.i);show('<small>Retreat</small><h2>Back at camp</h2><p>Your party recovered. Try guarding on heavy attacks or equip stronger gear.</p>'+choice('start('+i+','+f.minor+','+f.elite+')','Try again')+choice('inventory()','Equip gear'));return}
 $('body').className=(f.minor?'minor ':'')+'beast';$('enemy').querySelector('b').remove();paint(report)
 },330)
 },380)}
@@ -493,7 +544,7 @@ save();hud();won=true
 $('prize').innerHTML='<small style="color:'+color[r]+'">'+rar[r]+' ◆ Party loot</small>'+rewards.map((k,h)=>'<div class="drop">'+icon(item(k))+'<span><small>'+heroes[h]+' · +'+power(k,h)+' power</small>'+title(k)+'</span></div>').join('')
 g.className='vault open win';say(['Four seals. Four names. Nobody walks away empty-handed.','Vex, leave the hinges. We’ve got what we came for.','Run! Don’t stop until we’re past the gate!','The vault knows every one of us.'][j])
 $('action').textContent='Choose another chest';$('next').textContent=stored?'Stronger gear equipped · '+s.keys+(s.keys===1?' key left':' keys left'):'Session only · Saving unavailable';lock(false)
-},1720)}
+},3450)}
 const towns=['Oakvale','Highwater','Sunreach'],sellers=[3,1,0],goods=[[[0,1,12],[1,0,25],[1,3,32]],[[2,2,48],[2,0,55],[3,1,85]],[[3,3,95],[4,0,145],[4,2,160],[4,1,155]]]
 function townList(){
 if(busy||fight)return
@@ -516,9 +567,14 @@ const domains=['Briar Pass','Drowned Palace','Obsidian Pit','Eclipse Spire']
 const moves=['Frost bite','Grave cleave','Dragon fire','Root crush','Tusk charge','Tidal surge','Magma fist','Eclipse']
 const goldDrop=[30,45,65,35,48,68,96,130]
 const cycles=[[2,3],[3],[2,3],[2],[3,2],[2,2,3],[3,2,2],[2,3,2]]
-s.hunts??=[0,0,0,0]
+s.hunts=Array.from({length:10},(_,i)=>s.hunts?.[i]||0)
+challengers.push('Gale Matron','The Mirror Duke','Salt Reaper','Ashwing','The Lantern Eater','Queen of Hours')
+domains.push('Stormglass','Silver Court','Brine Chapel','Last Caldera','Sunken Market','Clocktower')
+moves.push('Tempest dive','Mirror thrust','Brine hook','Scorching arc','Lights out','Midnight bell')
+goldDrop.push(146,168,190,215,254,310)
+cycles.push([2,3,3],[3,2],[2,2,3],[3,2,2],[2,3],[2,2,2,3])
 s.eliteWins??=[0,0,0,0]
-bossLv.push(4,8,13,18)
+bossLv.push(4,8,13,18,21,25,30,35,41,48)
 beasts.push(...challengers);places.push(...domains)
 const cleared=()=>s.wins.reduce((a,b)=>a+b,0)+s.hunts.reduce((a,b)=>a+b,0)
 const kills=(i,elite=false)=>i>=4?s.hunts[i-4]:elite?s.eliteWins[i]:Math.max(0,s.wins[i]-s.eliteWins[i])
@@ -558,7 +614,7 @@ show(pic(i)+'<small>'+domains[j]+' · Level '+bossLv[i]+'</small><h2>'+beasts[i]
 'The tide rises twice before it recedes. Watch for back-to-back waves with only one quiet turn between.',
 'The titan’s fists cool slowly after the first slam. Then the blows come faster.',
 'His crown blots out the sun. Save your strongest spells for the gaps between eclipses.'
-][j]+'</p>'+preview(i)+'<p>'+names[s.h]+' · Lv '+level()+' · '+strength()+' power</p>'+
+, 'She dives from above. Sidestep the tempest.', 'His reflection dodges blades. Cast through it.', 'Wait for the hook, then counter.', 'She banks before each fiery pass.', 'Track his shadow and strike after he lunges.', 'The last bell always lands hard. Save your dodge.'][j]+'</p>'+preview(i)+'<p>'+names[s.h]+' · Lv '+level()+' · '+strength()+' power</p>'+
 (huntOpen(i)?choice('start('+i+')','Fight · '+Math.round(bounty(i)*pay())+' XP · '+Math.round(goldDrop[i]*pay())+' gold · 1 key'):'<p>Defeat '+(i===4?'any valley boss':beasts[i-1])+' first.</p>')+choice('bossList()','All bosses'))
 }
 function bossList(){
@@ -568,16 +624,17 @@ let row=i=>{
 let locked=i>=4&&!huntOpen(i),t=threat(i)
 return '<button class="row hunt" onclick="'+(i>=4?'lair':'dungeon')+'('+i+')">'+pic(i)+'<span><small>Lv '+t.lv+' · '+places[i]+'</small>'+beasts[i]+'<em>'+(locked?'Defeat '+(i===4?'a valley boss':beasts[i-1])+' first':moves[i]+' · '+t.smash+' heavy damage')+'</em></span></button>'
 }
-show('<small>'+cleared()+' victories · '+cash()+'</small><h2>Boss hunts</h2>'+choice('rifts()','Black Rifts · 12 guardians')+'<p>Every win strengthens all bosses. Rematches grow tougher still. Guard against heavy attacks.</p><small>Beyond the valley</small>'+[4,5,6,7].map(row).join('')+'<small>Valley bosses · win to unlock elites</small>'+[0,3,1,2].map(row).join(''))
+show('<small>'+cleared()+' victories · '+cash()+'</small><h2>Boss hunts</h2>'+choice('rifts()','Black Rifts · 12 guardians')+'<p>Every win strengthens all bosses. Rematches grow tougher still. Guard against heavy attacks.</p><small>Beyond the valley</small>'+[4,5,6,7,8,9,10,11,12,13].map(row).join('')+'<small>Valley bosses · win to unlock elites</small>'+[0,3,1,2].map(row).join(''))
 $('modal').scrollTop=0
 }
 function victory(f){
+if(f.rift){busy=false;fight=null;return clearWave()}
 let i=f.i,coins=Math.round(pay()*(f.elite?90:f.minor?12:goldDrop[i]))
 busy=false;s.gold+=coins;let reward=gain(Math.round(pay()*(f.minor?24:bounty(i,f.elite)))),unlocked=''
 if(!f.minor){
 s.medals[s.h]++;reward+=' · +1 stat point';s.keys++
 if(i>=4){
-if(!s.hunts[i-4]&&i<7)unlocked=beasts[i+1]
+if(!s.hunts[i-4]&&i<13)unlocked=beasts[i+1]
 s.hunts[i-4]++
 }else{
 if(!cleared())unlocked=beasts[4]
@@ -600,11 +657,11 @@ let run=null
 function gate(i){return i===0||s.riftWins[i-1]>0}
 function rifts(page=s.riftWins[5]>0?1:0){
 if(fight||busy||run)return
-show('<small>Beyond the valley</small><h2>The Black Rifts</h2><p>Two waves. One guardian. Keep moving and cast as you run. Defeat each guardian to open the next rift.</p>'+choice('rifts('+(1-page)+')',page?'View levels 1–18':'View levels 23–50')+wardens.map((v,i)=>Math.floor(i/6)!==page?'':'<button class="row hunt" onclick="brief('+i+')">'+seal(i)+'<span><small>Lv '+depths[i]+' · '+(gate(i)?'Tier '+(1+s.riftWins[i]):'Locked')+'</small>'+v+'<em>'+curses[i]+'</em></span></button>').join(''))
+show('<small>Beyond the valley</small><h2>The Black Rifts</h2><p>Two live waves, then a turn-based guardian. Dodge heavy attacks and counter. Defeat each guardian to open the next rift.</p>'+choice('rifts('+(1-page)+')',page?'View levels 1–18':'View levels 23–50')+wardens.map((v,i)=>Math.floor(i/6)!==page?'':'<button class="row hunt" onclick="brief('+i+')">'+seal(i)+'<span><small>Lv '+depths[i]+' · '+(gate(i)?'Tier '+(1+s.riftWins[i]):'Locked')+'</small>'+v+'<em>'+curses[i]+'</em></span></button>').join(''))
 $('modal').scrollTop=0
 }
 function brief(i){
-show(seal(i)+'<small>Level '+depths[i]+' · Tier '+(1+s.riftWins[i])+'</small><h2>'+wardens[i]+'</h2><strong>'+curses[i]+'</strong><p>'+scars[i]+' Dodge red circles before they erupt.</p><p>Use WASD or the joystick. Hold Space or your spell to attack. Press Q for Nova. Choose a boon after each wave.</p>'+(gate(i)?choice('enterRift('+i+')','Enter rift · '+Math.round(pay()*(50+i*15))+' gold + 1 key'):choice('brief('+(i-1)+')','First defeat '+wardens[i-1]))+choice('rifts('+Math.floor(i/6)+')','All rifts'))
+show(seal(i)+'<small>Level '+depths[i]+' · Tier '+(1+s.riftWins[i])+'</small><h2>'+wardens[i]+'</h2><strong>'+curses[i]+'</strong><p>'+scars[i]+' Dodge red circles before they erupt.</p><p>Use WASD or the joystick. Hold Space or your spell to attack. Press Q for Nova. Choose a boon after each wave. The final boss fights in turns.</p>'+(gate(i)?choice('enterRift('+i+')','Enter rift · '+Math.round(pay()*(50+i*15))+' gold + 1 key'):choice('brief('+(i-1)+')','First defeat '+wardens[i-1]))+choice('rifts('+Math.floor(i/6)+')','All rifts'))
 $('modal').scrollTop=0
 }
 function enterRift(i){
@@ -622,6 +679,7 @@ function nextWave(){
 let r=run,a=wild
 resetInput();r.wave++;r.next=1.25;r.count=0;r.rest=false
 a.x=a.W*.5;a.y=a.H*.68;a.nova=0;a.hurt=1;a.cd=0
+if(r.wave===3)return start(r.i%8,false,false,r)
 let big=r.wave===3,total=big?1:r.wave+3
 for(let j=0;j<total;j++){
 let el=document.createElement('div'),angle=j/total*2*Math.PI
@@ -637,7 +695,7 @@ notice(big?'Dodge the red seals!':'Hold Space to cast')
 }
 function pauseRun(){
 if(!run||run.rest)return
-resetInput();show('<small>Rift paused</small><h2>'+wardens[run.i]+'</h2><p>Move out of the red circles. Your Second Wind can save you once this run.</p>'+choice('resumeRun()','Resume')+choice('map()','Leave rift'))
+resetInput();show('<small>Rift paused</small><h2>'+wardens[run.i]+'</h2><p>Dodge red circles in the waves. The guardian fights in turns.</p>'+choice('resumeRun()','Resume')+choice('map()','Leave rift'))
 }
 function resumeRun(){$('modal').close()}
 function boon(kind){
@@ -981,7 +1039,7 @@ function changeMode(i){s.mode=i;save();map();atlas()}
 function atlas(){
 if(fight||run||busy)return
 if(w.hidden)map()
-show('<small>World atlas · '+modes[s.mode]+'</small><h2>'+realms[s.realm]+'</h2><canvas id="atlas" width="400" height="240"></canvas><div class="legend">● You · <b>● Follower</b> · <em>● Enemy</em> · ▲ Trap</div><div class="portals">'+realms.map((v,i)=>'<button class="gate g'+i+'" onclick="travel('+i+')">'+v+'<small>'+(s.realm===i?'Here':'Portal')+'</small></button>').join('')+'</div><small>Difficulty</small><div class="portals">'+modes.map((v,i)=>'<button class="'+(i===s.mode?'chosen':'')+'" onclick="changeMode('+i+')">'+v+'</button>').join('')+'</div><p>Enemy health and damage ×'+danger()+' · Combat XP and gold ×'+pay()+'</p><p>Rune follows you and fights nearby enemies. Use H to heal and M for mana.</p>'+choice('closeTools()','Resume'))
+show('<small>World atlas · '+modes[s.mode]+'</small><h2>'+realms[s.realm]+'</h2><canvas id="atlas" width="400" height="240"></canvas><div class="legend">● You · <em>● Enemy</em> · ▲ Trap</div><div class="portals">'+realms.map((v,i)=>'<button class="gate g'+i+'" onclick="travel('+i+')">'+v+'<small>'+(s.realm===i?'Here':'Portal')+'</small></button>').join('')+'</div><small>Difficulty</small><div class="portals">'+modes.map((v,i)=>'<button class="'+(i===s.mode?'chosen':'')+'" onclick="changeMode('+i+')">'+v+'</button>').join('')+'</div><p>Enemy health and damage ×'+danger()+' · Combat XP and gold ×'+pay()+'</p><p>Rune follows you and fights nearby enemies. Use H to heal and M for mana.</p>'+choice('closeTools()','Resume'))
 drawAtlas($('atlas'),true)
 }
 function drawAtlas(canvas,large=false){
@@ -997,7 +1055,7 @@ ct.fillStyle='#ffeabb';ct.strokeText(p.innerText,x,y);ct.fillText(p.innerText,x,
 }}
 for(let trap of a.traps||[]){ct.fillStyle='#ffbe54';ct.font=large?'20px Arial':'12px Arial';ct.fillText('▲',trap.x*W,trap.y*H)}
 for(let m of a.mobs)if(!m.dead)dot(m.x/a.W,m.y/a.H,large?5:3,'#ff6042')
-dot(a.buddy.x/a.W,a.buddy.y/a.H,large?5:3,'#69edb1');dot(a.x/a.W,a.y/a.H,large?7:4,'white')
+dot(a.x/a.W,a.y/a.H,large?7:4,'white')
 }
 function worldPins(){
 w.dataset.realm=s.realm
@@ -1032,9 +1090,9 @@ let el=document.createElement('i');el.className='spike';el.textContent='▲';el.
 }}
 }
 function effectTick(a,dt){
-let b=a.buddy,shift=Math.min(1,dt*5)
+let b=a.buddy,shift=1
 b.x+=(Math.max(14,a.x-30)-b.x)*shift;b.y+=(Math.min(a.H-14,a.y+18)-b.y)*shift
-spot($('ally'),b.x,b.y)
+b.x=a.x;b.y=a.y
 if(a.petList!==s.familiar.join()){
 a.petList=s.familiar.join();$('crew').innerHTML=s.h!==3?'':s.familiar.map((n,i)=>n?'<span>'+animal(i)+'×'+n+'</span>':'').join('')
 }
@@ -1068,9 +1126,11 @@ if(id===5)wild.hp=Math.min(wild.life,wild.hp+3);if(id===6)n*=1.22
 hurtMob(m,Math.ceil(n+val(0)*.5+val(2)*.6+(id===4?9:0)))
 }
 function spinReward(r,j){
-let reel=document.createElement('div');reel.id='reel'
-reel.innerHTML='<div>'+heroes.map((_,h)=>icon(art(r,(h+j)%4))).join('')+'</div>'
-g.append(reel);setTimeout(()=>reel.remove(),1250)
+let reel=document.createElement('div');reel.id='carousel'
+let order=Array.from({length:24},(_,i)=>(i+s.h)%4)
+reel.style.setProperty('--shine',color[r])
+reel.innerHTML='<small>'+rar[r]+' ◆ Four treasures recovered</small><section><div>'+order.map(h=>'<article>'+icon(art(r,(j+h)%4))+'<span>'+names[h]+'</span></article>').join('')+'</div></section><strong>'+names[s.h]+' · '+label(r,(j+s.h)%4)+'</strong>'
+g.append(reel);setTimeout(()=>reel.remove(),3010)
 }
 document.addEventListener('keydown',e=>{
 if(e.repeat||$('modal').open||busy)return
