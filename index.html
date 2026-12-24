@@ -272,6 +272,43 @@ main:not(.raid):not(.fighting) #world[data-realm="1"]{background-position:left t
 @keyframes slideLoot{from{transform:translateX(-52px)}to{transform:translateX(-2132px)}}
 @keyframes appearLoot{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#carousel section div{animation-duration:.01s}}
+#champ{width:clamp(86px,19vh,160px);left:9%;bottom:5%;filter:drop-shadow(0 4px 6px #040416);pointer-events:none}
+#champ svg{display:block;width:100%;overflow:visible}
+#champ.focused{filter:drop-shadow(0 0 12px cyan)}
+.torso{transform-origin:46px 85px;animation:idleHero 1.7s alternate infinite ease-in-out}
+.arm{transform-origin:44px 59px}.cape{transform-origin:45px 58px;animation:cape 1s alternate infinite}
+.front,.rear{transform-origin:48px 91px}
+.cut .arm{animation:swingHero .58s both}.cut .front,.leap .rear{animation:kickHero .58s both}
+.magic .arm{animation:raiseHero .65s both}.block .torso{animation:brace .7s both}
+.leap .torso{animation:rollHero .69s both}
+@keyframes idleHero{to{transform:translateY(3px) rotate(3deg)}}
+@keyframes cape{to{transform:skewY(-12deg) rotate(9deg)}}
+@keyframes swingHero{30%{transform:rotate(-95deg)}55%{transform:rotate(53deg)}}
+@keyframes kickHero{40%{transform:rotate(-36deg)}}
+@keyframes raiseHero{28%,73%{transform:rotate(-47deg)}}
+@keyframes brace{44%,86%{transform:translateY(7px) rotate(19deg)}}
+@keyframes rollHero{50%{transform:rotate(0deg)}100%{transform:rotate(-360deg)}}
+.sequence{position:absolute;left:44%;top:34%;width:30%;pointer-events:none;color:white;z-index:1;font:100px/1 Georgia;filter:drop-shadow(0 0 8px var(--a));animation:slash .52s both}
+.sequence.magic{animation:orb .58s both}.sequence.block{left:18%;top:auto;bottom:13%;color:#79e6ff;animation:shield .67s both}
+@keyframes slash{0%,26%{scale:0}53%{scale:1.5}100%{scale:1.8;opacity:0}}
+@keyframes orb{from{translate:-25vw 18vh;scale:0}60%{translate:0;scale:1.6}to{scale:2.5;opacity:0}}
+@keyframes shield{from{scale:0}44%,90%{scale:1.5}to{opacity:0}}
+#sound{position:absolute;bottom:40px;right:12px;z-index:3;font-size:12px;padding:6px;border-radius:12px;background:#09121bd9}
+#routes #help{flex:0 0 34px;color:var(--gold);font:bold 16px Georgia}
+.guideArt{height:116px;display:grid;place-items:center;background:radial-gradient(ellipse,#1f3946,transparent 68%)}
+.guideArt svg,.guideArt i{width:86px;height:auto}
+.loadout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+.loadout button{min-height:58px;background:#121e29;border:1px solid #42505a;overflow:hidden;padding:5px 2px;font-size:13px}
+.loadout small{letter-spacing:.5px;font-size:10px;color:#fbd998}
+.loadout .icon,.loadout .wear{display:block;width:30px;height:30px;margin:3px auto}
+.loadout span{display:block;font-size:11px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.wear{width:68px;height:68px;display:block;margin:auto}
+#bag .wear{width:100%;height:auto}#prize .wear,.row .wear{width:42px;height:42px;margin:0}
+#bag{max-height:20vh}#roster button{min-width:0}
+@media(max-height:590px){#champ{width:75px}#moves p{min-height:22px}#moves button{padding:6px 1px}}
+@media(prefers-reduced-motion:reduce){.torso,.cape,.arm,.sequence,.front,.rear{animation:none!important}}
+#champ svg,.sequence svg{width:100%;height:auto;stroke:none}#champ{width:clamp(90px,18vh,159px)} .sequence{max-width:260px}
+
 </style>
 <main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
 <header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
@@ -282,7 +319,7 @@ main:not(.raid):not(.fighting) #world[data-realm="1"]{background-position:left t
 <dialog id="modal"><button id="close" aria-label="Close">×</button><div id="panel"></div></dialog>
 <script>
 const $=id=>document.getElementById(id), heroes=['Elf','Rogue','Hunter','Summoner'], names=['Elowen','Vex','Kellan','Nyra'], stats=[[6,10,8],[8,11,5],[11,8,5],[5,7,12]], traits=['Reads the oldest seals.','Hears the pins turn inside a lock.','Tracks the beast behind the walls.','Knows the names of restless spirits.']
-const loot=['Watchman’s Steel','Wayfarer Hide','The Copper Oath','Heartfire Tonic','Frostbite','Guard of the Tide','The Drowned Star','Atlas of Lost Doors','Sunbreaker','The Griffin Plate','Crown of Ash','Last Ember','Reaper of Hours','Mantle of Dusk','The Wyrm’s Eye','Soul of the Vault'], rar=['Common','Rare','Epic','Legendary','Mythic'],color=['#e4ded0','#77caff','#fb97d3','#ffbf4f','#d194ff'], slots=['Weapon','Armor','Charm','Focus'], route=[4,1,2,7,0,5,8,3,6,10,9,12,11,13,14,15]
+const loot=['Watchman’s Steel','Wayfarer Hide','The Copper Oath','Heartfire Tonic','Frostbite','Guard of the Tide','The Drowned Star','Atlas of Lost Doors','Sunbreaker','The Griffin Plate','Crown of Ash','Last Ember','Reaper of Hours','Mantle of Dusk','The Wyrm’s Eye','Soul of the Vault'], rar=['Common','Rare','Epic','Legendary','Mythic'],color=['#e4ded0','#77caff','#fb97d3','#ffbf4f','#d194ff'], slots=['Weapon','Armor','Accessory','Necklace','Boots','Pants'], route=[4,1,2,7,0,5,8,3,6,10,9,12,11,13,14,15]
 const lines=['Run! Don’t stop. The ice won’t hold them long.','Something just scratched my name into the leather.','This ring was on my finger when I died.','There’s a door on this map that wasn’t here a moment ago.','I’m gonna kill you! …Wait. Why is my sword talking?','Three knocks from inside an empty helm. I knocked back.','Down! This axe is about to split the sunrise.','One sip and I can hear two hearts beating.','The star points down. We’re standing on the sky.','Every king who wore this is whispering the same word.','Hold still. There’s a living bird beneath the gold.','The clock stopped. Keep moving while we still can!','A single feather. Enough to bring the sun back.','Put it on. Even our shadows need to hide.','Don’t blink. That thing just recognized us.','The vault is breathing. We’ve been inside a dragon all along.']
 let s={h:0,n:0,bag:[],gear:[{},{},{},{}]},busy=false,won=false,stored=true
 try{s=JSON.parse(localStorage.nightvault1||'null')||s}catch{}
@@ -313,7 +350,8 @@ return msg}
 const bounty=(i,elite=false)=>30+15*(elite?eliteLv:bossLv)[i]
 function save(){try{localStorage.nightvault1=JSON.stringify(s)}catch{stored=false}}
 const tier=i=>[0,1,3,4][i>>2], position=(i,n)=>'--pos:'+i%n*100/(n-1)+'% '+Math.floor(i/n)*100/(n-1)+'%',face=i=>'<i class="face" style="'+position(i%4,2)+'"></i>',icon=i=>'<i class="icon" style="'+position(i,4)+';--tone:'+color[tier(i)]+'"></i>'
-const item=k=>s.data[k]?.i??route[k%16],power=(k,h=s.h)=>[3,7,11,16,24][rank(k)]+(s.data[k]?(s.data[k].upgrade||0)*3:Math.floor(k/16)*2)+(item(k)%4===h?4:0),title=k=>s.data[k]?(s.data[k].custom||label(rank(k),item(k)%4))+(s.data[k].upgrade?' +'+s.data[k].upgrade:''):loot[item(k)]+(k>=16?' +'+Math.floor(k/16):'')
+const category=k=>s.data[k]?.slot??item(k)%4
+const item=k=>s.data[k]?.i??route[k%16],power=(k,h=s.h)=>[3,7,11,16,24][rank(k)]+(s.data[k]?(s.data[k].upgrade||0)*3:Math.floor(k/16)*2)+(category(k)===h?4:0),title=k=>s.data[k]?(s.data[k].custom||label(rank(k),item(k)%4))+(s.data[k].upgrade?' +'+s.data[k].upgrade:''):loot[item(k)]+(k>=16?' +'+Math.floor(k/16):'')
 function hud(){
 $('hero').innerHTML=face(s.h)+'<span><b>'+names[s.h]+'</b><small>'+heroes[s.h]+' · Lv '+level()+(free(s.h)?' +'+free(s.h):'')+'</small>'+xpBar()+'</span>'
 $('count').textContent=personal().length+' / '+capacity
@@ -327,18 +365,18 @@ $('action').onclick=$('hit').onclick=act
 function show(html){$('modal').scrollTop=0;$('close').hidden=!!run?.rest;$('panel').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
 $('modal').addEventListener('cancel',e=>{if(run?.rest)e.preventDefault()});$('close').onclick=()=>{if(!run?.rest)$('modal').close()}
 function sheet(h=s.h){
-show('<small>Character sheet</small><h2>Choose your hero</h2><div class="grid">'+heroes.map((v,j)=>'<button onclick="sheet('+j+')" class="card '+(j===h?'chosen':'')+'">'+face(j)+v+'<small>Lv '+level(j)+'</small></button>').join('')+'</div><strong>'+names[h]+' · Level '+level(h)+'</strong>'+xpBar(h)+'<div class="caption">Level cap 50 · Each level grants 4 power and 8 battle HP.</div><p>'+traits[h]+' '+skill[h]+' · '+effect[h]+'. +4 power from '+slots[h].toLowerCase()+' gear.</p>'+statsPanel(h)+'<p>'+slots.map((v,j)=>s.gear[h][j]!=null?title(s.gear[h][j]):v+' —').join('  ·  ')+'</p><button class="primary" onclick="choose('+h+')">Play as '+heroes[h]+'</button>')}
+show('<small>Character sheet</small><h2>Choose your hero</h2><div class="grid">'+heroes.map((v,j)=>'<button onclick="sheet('+j+')" class="card '+(j===h?'chosen':'')+'">'+face(j)+v+'<small>Lv '+level(j)+'</small></button>').join('')+'</div><strong>'+names[h]+' · Level '+level(h)+'</strong>'+xpBar(h)+'<div class="caption">Level cap 50 · Each level grants 4 power and 8 battle HP.</div><p>'+traits[h]+' '+skill[h]+' · '+effect[h]+'. +4 power from '+slots[h].toLowerCase()+' gear.</p>'+statsPanel(h)+choice('inventory('+h+')','Equipment & inventory')+'<p>'+slots.map((v,j)=>s.gear[h][j]!=null?title(s.gear[h][j]):v+' —').join('  ·  ')+'</p><button class="primary" onclick="choose('+h+')">Play as '+heroes[h]+'</button>')}
 function choose(h){if(w.hidden){s.h=h;save();vault();hud();return}if(!w.hidden){s.h=h;save();map();return}s.h=h;save();$('modal').close();if(won){won=false;$('game').className='vault ';$('action').textContent='Open chest'}ready()}
 $('hero').onclick=()=>sheet()
 const capacity=480
 let packHero=0,sortPack=false
-function equipped(k,h=s.h){return s.gear[h][item(k)%4]===k}
+function equipped(k,h=s.h){return s.gear[h][category(k)]===k}
 function inventory(h=s.h,slot=-1,k=null){
 packHero=h
-let pack=personal(h),list=pack.filter(id=>slot<0||item(id)%4===slot)
+let pack=personal(h),list=pack.filter(id=>slot<0||category(id)===slot)
 if(sortPack)list.sort((a,b)=>power(b,h)-power(a,h))
 let total=24+4*(level(h)-1)+4*s.q.filter(v=>v===3).length+Object.values(s.gear[h]).reduce((a,b)=>a+power(b,h),0)
-show('<small>Hero inventories</small><div id="roster">'+heroes.map((v,j)=>'<button class="'+(j===h?'selected':'')+'" onclick="inventory('+j+')">'+face(j)+v+'<small>'+personal(j).length+' / '+capacity+'</small></button>').join('')+'</div><strong>'+names[h]+' · Lv '+level(h)+' · '+total+' power</strong><div class="filters"><select aria-label="Item category" onchange="inventory('+h+',Number(this.value))">'+['All gear',...slots].map((v,j)=>'<option value="'+(j-1)+'" '+(slot===j-1?'selected':'')+'>'+v+'</option>').join('')+'</select><button onclick="sortPack=!sortPack;inventory('+h+','+slot+')">'+(sortPack?'Power ↓':'Newest ↓')+'</button></div><div class="grid" id="bag">'+list.map(v=>'<button title="'+title(v)+'" onclick="inspect('+v+','+slot+',this)">'+icon(item(v))+(equipped(v,h)?'Equipped':'+'+power(v,h))+'</button>').join('')+'</div><div id="detail"></div>')
+show('<small>Hero inventories</small><div id="roster">'+heroes.map((v,j)=>'<button class="'+(j===h?'selected':'')+'" onclick="inventory('+j+')">'+face(j)+v+'<small>'+personal(j).length+' / '+capacity+'</small></button>').join('')+'</div><strong>'+names[h]+' · Lv '+level(h)+' · '+total+' power</strong>'+choice('choose('+h+')','Play as '+names[h])+gearSlots(h,slot)+'<div class="filters"><select aria-label="Item category" onchange="inventory('+h+',Number(this.value))">'+['All gear',...slots].map((v,j)=>'<option value="'+(j-1)+'" '+(slot===j-1?'selected':'')+'>'+v+'</option>').join('')+'</select><button onclick="sortPack=!sortPack;inventory('+h+','+slot+')">'+(sortPack?'Power ↓':'Newest ↓')+'</button></div><div class="grid" id="bag">'+list.map(v=>'<button title="'+title(v)+'" onclick="inspect('+v+','+slot+',this)">'+gearIcon(v)+(equipped(v,h)?'Equipped':'+'+power(v,h))+'</button>').join('')+'</div><div id="detail"></div>')
 if(list.length){let idx=Math.max(0,list.indexOf(k)),el=$('bag').children[idx];inspect(list[idx],slot,el);if(idx>0)$('bag').scrollTop=el.offsetTop}
 else $('detail').textContent=pack.length?'No items in this category.':'Open a chest or buy gear for '+names[h]+'.'
 }
@@ -346,21 +384,21 @@ function inspect(k,slot,el){
 let h=packHero
 if(!personal(h).includes(k))return
 $('bag').querySelector('.chosen')?.classList.remove('chosen');el.classList.add('chosen')
-let i=item(k),old=s.gear[h][i%4]
-$('detail').innerHTML='<small style="color:'+color[rank(k)]+'">'+rar[rank(k)]+' ◆ '+slots[i%4]+'</small><p>'+title(k)+' · +'+power(k,h)+' Power'+(old!=null&&old!==k?' · Current +'+power(old,h):'')+'</p><button onclick="equip('+k+','+slot+')">'+(equipped(k,h)?'Unequip':'Equip')+'</button><button onclick="releaseItem('+k+','+slot+')">Release</button>'
-if(i%4===0)$('detail').innerHTML+=choice('fxEditor('+k+','+h+','+slot+')',fxNames[fxFor(k,h)]+' · Change effect ('+(5-(s.mods[h][k]?.used||0))+' left)')
+let i=category(k),old=s.gear[h][i]
+$('detail').innerHTML='<small style="color:'+color[rank(k)]+'">'+rar[rank(k)]+' ◆ '+slots[i]+'</small><p>'+title(k)+' · +'+power(k,h)+' Power'+(old!=null&&old!==k?' · Current +'+power(old,h):'')+'</p><button onclick="equip('+k+','+slot+')">'+(equipped(k,h)?'Unequip':'Equip')+'</button><button onclick="releaseItem('+k+','+slot+')">Release</button>'
+if(i===0)$('detail').innerHTML+=choice('fxEditor('+k+','+h+','+slot+')',fxNames[fxFor(k,h)]+' · Change effect ('+(5-(s.mods[h][k]?.used||0))+' left)')
 }
 function equip(k,slot=-1){
 let h=packHero
 if(!personal(h).includes(k))return
-let g=s.gear[h],j=item(k)%4
+let g=s.gear[h],j=category(k)
 if(equipped(k,h))delete g[j];else g[j]=k
 save();inventory(h,slot,k)
 }
 function releaseItem(k,slot=-1){
 let h=packHero
 if(!personal(h).includes(k)||!confirm('Release '+title(k)+' from '+names[h]+'’s pack?'))return
-if(equipped(k,h))delete s.gear[h][item(k)%4]
+if(equipped(k,h))delete s.gear[h][category(k)]
 s.packs[h]=personal(h).filter(v=>v!==k)
 if(!s.packs.some(p=>p.includes(k)))delete s.data[k]
 save();hud();inventory(h,slot)
@@ -390,7 +428,7 @@ const state=i=>available(i)?['Talk to '+people[i],'Defeat '+beasts[i],'Return to
 let fight=null
 function map(){
 if(busy)return
-run=null;$('money').disabled=false;
+score(true);run=null;$('money').disabled=false;
 fight=null;lock(false);$('modal').close();won=false;g.className='';w.hidden=false;hud()
 $('action').textContent='Open chest';$('mapBtn').className='on';$('vaultBtn').className=''
 let a=s.q.findIndex(v=>v<3),target=a<0?-1:s.q[a]===1?a:4
@@ -441,7 +479,7 @@ let body=$('body')
 body.style.background='url(asset-'+(rift&&n<6?9:11)+'.png) '+n%3*50+'% '+Math.floor(n%6/3)*100+'% / 300% 200%'
 if(!rift)body.style.filter='hue-rotate(105deg)'
 }
-$('enemy').insertAdjacentHTML('beforeend','<div id="champ">'+face(s.h)+'</div><div id="companion">'+animal(3)+' Rune '+(s.h===3?s.familiar.map((n,i)=>n?animal(i):'').join(''):'')+'</div>');$('moves').insertAdjacentHTML('afterbegin',belt()+'<small id="combatfx"></small>');paint(minor?'Win to earn XP and gold.':'Dodge heavy hits. Spells hit through evasion.')
+$('enemy').insertAdjacentHTML('beforeend','<button id="sound" onclick="toggleMusic()">'+(s.mute?'Music off':'Music on')+'</button><div id="champ">'+fighter()+'</div><div id="companion">'+animal(3)+' Rune '+(s.h===3?s.familiar.map((n,i)=>n?animal(i):'').join(''):'')+'</div>');$('moves').insertAdjacentHTML('afterbegin',belt()+'<small id="combatfx"></small>');score();paint(minor?'Win to earn XP and gold.':'Dodge heavy hits. Spells hit through evasion.')
 }
 function evading(f){return !f.minor&&!isHeavy(f)&&!f.focus&&(f.turn+(f.rift?.i??f.i))%3!==0}
 function damage(){return Math.ceil((fight.minor?8*danger():isHeavy(fight)?fight.t.smash:fight.t.hit)*(fight.ail?.[1]?.75:1))}
@@ -477,7 +515,7 @@ busy=true;f.enemy=Math.max(0,f.enemy-hit);f.hp=Math.min(f.life,f.hp+heal)
 f.cd=m===1?2:Math.max(0,f.cd-1)
 $('body').className=(f.minor?'minor ':'')+'beast impact';$('enemy').insertAdjacentHTML('beforeend','<b>−'+hit+'</b>')
 if(miss)$('body').animate([{transform:'none'},{transform:'translateX(23%) skew(-8deg)'},{transform:'none'}],370)
-$('champ').animate([{transform:'none'},{transform:m===3?'translateX(-35px)':m===2?'scale(1.16)':'translate(46px,-30px)'},{transform:'none'}],360)
+sequence(m,miss)
 let msg=(miss?'Dodged! Allies':m===3?'Allies':counter?'Counter':m===1?skill[s.h]:m===2?'Shield bash':'Strike')+' dealt '+hit+'. '
 paint(msg)
 setTimeout(()=>{
@@ -485,7 +523,7 @@ if(!f.enemy)return victory(f)
 $('body').className=(f.minor?'minor ':'')+'beast lunge'
 let side=(f.i+f.turn)%2?1:-1
 $('body').animate([{transform:'none'},{transform:'translate('+side*14+'%,-5%) scale(.88)'},{transform:'translate(-9%,9%) scale(1.28)'},{transform:'none'}],335)
-if(m===3){f.focus=true;$('champ').animate([{translate:'0'},{translate:'-34px -45px'},{translate:'0'}],345)}
+if(m===3)f.focus=true
 let loss=m===3?0:m===2?Math.ceil(damage()*.18):damage()
 if(f.burn){loss+=3;f.burn--}
 if(isHeavy(f)&&m<2)f.burn=2
@@ -498,67 +536,120 @@ if(!f.hp){map();if(f.rift)return brief(f.rift.i);show('<small>Retreat</small><h2
 $('body').className=(f.minor?'minor ':'')+'beast';$('enemy').querySelector('b').remove();paint(report)
 },330)
 },380)}
-const rollChest=()=>Math.floor(Math.random()*5)
-s.gold??=0;s.keys??=s.wins.reduce((a,b)=>a+b,0);s.stock??=Array.from({length:12},rollChest);s.data??={};s.serial??=s.n
-let selected=0
+
+s.gold??=0;s.keys??=s.wins.reduce((a,b)=>a+b,0);delete s.stock;s.data??={};s.serial??=s.n
+
 const rank=k=>s.data[k]?.r??tier(item(k)),personal=(h=s.h)=>s.packs[h]
 if(!s.packs){
 s.packs=heroes.map((_,h)=>(s.bag||[]).filter(k=>s.data[k]?.h==null||s.data[k].h===h))
 delete s.bag
 }
 s.serial=Math.max(s.serial,...s.packs.flat().map(k=>k+1))
-const art=(r,j)=>[0,4,4,8,12][r]+j
-function label(r,j){return (r===2?'Astral ':'')+loot[art(r,j)]}
+const art=(r,j)=>[0,4,4,8,12][r]+j%4
+function label(r,j){if(j>=3)return ['Scout','Tide','Astral','Ember','Eclipse'][r]+' '+slots[j];return (r===2?'Astral ':'')+loot[art(r,j)]}
 function give(r,j,h){
-let k=s.serial++;s.data[k]={r,h,i:art(r,j),upgrade:Math.floor(level(h)/5)};personal(h).unshift(k)
-let old=s.gear[h][j]
-if(old==null||power(k,h)>power(old,h))s.gear[h][j]=k
+let k=s.serial++;s.data[k]={r,h,i:art(r,j),slot:j,custom:j>=3?label(r,j):null,upgrade:Math.floor(level(h)/5)};personal(h).unshift(k)
+
 return k
 }
 function cash(){return s.gold+' gold · '+s.keys+' key'+(s.keys===1?'':'s')}
-function treasury(){
-if(busy||fight)return
-show('<small>'+cash()+'</small><h2>Hall of keys</h2><p>One boss key opens one chest. Each hero gets a piece of gear. Opened chests refill immediately.</p><div class="stock">'+s.stock.map((r,j)=>'<button onclick="selectChest('+j+')" style="color:'+color[r]+'"><svg viewBox="0 0 32 32"><path d="M3 14Q3 5 10 5H22Q29 5 29 14V28H3ZM3 15H29M13 13H19V20H13ZM8 5V28M24 5V28"/></svg>'+rar[r]+'</button>').join('')+'</div>'+(!s.keys?choice('bossList()','Find a boss for a key'):'')+'<small>'+s.n+' chests opened</small>')
+const theme=new Audio("battle.mp3")
+theme.loop=true;theme.volume=.38
+function score(stop=false){
+ if(stop||s.mute||!fight){theme.pause();return}
+ theme.play().catch(()=>{if($('sound'))$('sound').textContent='Play music'})
 }
-function selectChest(j){selected=j;vault();hud()}
+function toggleMusic(){
+ s.mute=!theme.paused;score();save()
+ $('sound').textContent=s.mute?'Music off':'Music on'
+}
+function fighter(){
+let tone=hues[s.h],hair=['#efc271','#4c354c','#6e412e','#c5a5ec'][s.h]
+return '<svg viewBox="0 0 120 148" style="--a:'+tone+'"><ellipse cx="51" cy="138" rx="42" ry="7" fill="#040611a0"/><g stroke="#0a1120" stroke-width="3" stroke-linejoin="round"><path class="cape" fill="'+tone+'" d="M43 51Q8 80 0 117L17 108L24 120L56 87Z"/><g class="rear"><path fill="#283752" d="M39 84L52 92L35 129L41 135L19 135Z"/><path fill="#804524" d="M29 108L42 112L35 129L42 135L18 135Z"/></g><g class="front"><path fill="#415171" d="M46 92L58 83L76 100L77 126L88 135H63L60 110Z"/><path fill="#9c582f" d="M60 108L77 105V126L88 135H63Z"/></g><g class="torso"><path fill="#233453" d="M37 53L59 51L68 93L31 95Z"/><path fill="#dfad5a" d="M32 78L65 77L67 86L32 88Z"/><path fill="#ffc49d" d="M36 21L67 20L72 39Q69 61 45 53Z"/><path fill="'+hair+'" d="M72 30L56 22L44 47L37 41L29 65L22 31Q21 5 49 6Q74 6 72 30Z"/><path fill="'+tone+'" d="M27 34Q22 6 44 4Q64 1 74 24L47 16L39 39Z"/><path fill="#ffcf99" d="M44 34L24 29L44 45"/><path stroke="#222" d="M58 33L68 35M64 36V40"/><path fill="'+tone+'" d="M32 48L66 55L55 65L32 58Z"/><g class="arm"><path fill="#374665" d="M40 58L50 56L58 76L79 64L83 76L51 92Z"/><path stroke="#f8da8e" stroke-width="6" d="M70 92L103 21"/><path fill="'+tone+'" d="'+['M99 34L94 6L106 15L116 6L107 37Z','M82 62L104 22L99 50Z','M90 45L93 13L115 28L106 49Z','M94 28L106 4L117 22L103 41Z'][s.h]+'"/><path fill="#e4b565" d="M33 61Q40 41 55 57L56 66L34 71Z"/><circle cx="80" cy="72" r="7" fill="#efb487"/></g></g></g></svg>'
+}
+function sequence(m,miss){
+let hero=$('champ'),area=$('enemy'),a=['cut','magic','block','leap'][m]
+hero.classList.remove('cut','magic','block','leap')
+void hero.offsetWidth
+hero.classList.add(a)
+let fx=document.createElement('div')
+fx.className='sequence '+a
+fx.style.setProperty('--a',hues[s.h])
+fx.innerHTML=m===0?'<svg viewBox="0 0 120 120"><path fill="white" d="M9 108Q85 61 113 8Q99 76 9 108Z"/></svg>':m===1?'✧':m===2?'⬡':''
+area.append(fx)
+if(miss)fx.style.opacity='.45'
+setTimeout(()=>fx.remove(),670)
+hero.animate(m===0?[{translate:'0'},{translate:'-12px 0',offset:.15},{translate:'24vw -7vh',offset:.42},{translate:'0'}]:m===1?[{translate:'0'},{translate:'8px -28px'},{translate:'0'}]:m===3?[{translate:'0'},{translate:'0',offset:.48},{translate:'-36px -55px',offset:.76},{translate:'0'}]:[{scale:1},{scale:1.08},{scale:1}],690)
+}
+const chapters=[
+['First steps','Pick your hero','Open Heroes, tap a portrait, then Play as that hero. Each of the four keeps their own equipment, potions, XP and stat points.'],
+['Explore','Follow the quest marker','Walk with WASD or drag the stick. Talk to Mara in Oakvale and accept Ice in the Forge. Open Crystal Mine to find Frostfang. Map shows portals and difficulty.'],
+['Field combat','Keep moving','Hold Space or the spell button to fire at a nearby monster. Q casts Nova. Red circles warn of attacks. Use H to heal and M to restore mana.'],
+['Boss turns','Read the next attack','A boss waits for your move. Strike a rushing enemy. Cast your spell through a sidestep. Guard restores 12 HP. Dodge a heavy attack to charge a double-damage counter.'],
+['Vault','One key, four rewards','Beat a boss and open Vault. One key unseals one chest. The four cards are your party’s rewards. Each hero keeps one. Rare 55% · Epic 28% · Legendary 14% · Mythic 3%.'],
+['Equipment','Build your loadout','Open Inventory and select a hero. Tap a slot to filter its gear. Pick an item to equip it or take it off. Weapons can change effects five times. Spend stat points in Heroes.']
+]
+function lessonMove(i){
+ guide(3)
+ $('practice').textContent=['A sidestep avoids your strike. Try a spell.','Hit! A spell breaks through evasion.','Guard restores health and reduces incoming damage.','Dodge avoids the slash and charges your counter.'][i]
+ $('panel').querySelector('.guideArt').classList.add(['cut','magic','block','leap'][i])
+}
+function guide(i=0){
+ if(busy||fight||run)return
+ let a=chapters[i]
+ show('<small>FIELD GUIDE   /   '+(i+1)+' of '+chapters.length+'   ·   '+a[0]+'</small><h2>'+a[1]+'</h2><div class="guideArt">'+(i===3?fighter():i===4?icon(12):i===5?icon(9):face(i===0?s.h:i))+'</div><p>'+a[2]+'</p>'+(i===3?'<p id="practice">Practice · The boss will sidestep. What do you do?</p>'+['Strike','Spell','Guard','Dodge'].map((t,j)=>'<button style="padding:8px 6px" onclick="lessonMove('+j+')">'+t+'</button>').join(''):'')+choice(i===5?'inventory()':'guide('+(i+1)+')',i===5?'Open my pack':'Next lesson →')+(i?choice('guide('+(i-1)+')','← Back'):'')+choice('sheet()','Choose a hero'))
+}
+function gearSlots(h,active){
+ return '<div class="loadout">'+slots.map((slot,j)=>{
+ let k=s.gear[h][j]
+ return '<button class="'+(active===j?'chosen':'')+'" onclick="inventory('+h+','+j+','+(k??'null')+')"><small>'+slot+'</small>'+(k==null?'Empty':gearIcon(k)+'<span>'+title(k)+'</span>')+'</button>'
+ }).join('')+'</div>'
+}
+function symbol(j,r){
+ if(j<3)return icon(art(r,j))
+ return '<svg class="wear" viewBox="0 0 60 60" style="color:'+color[r]+'"><path stroke="currentColor" fill="#1e263d" stroke-width="3" stroke-linejoin="round" d="'+['M9 7Q5 27 30 38Q55 27 51 7L46 7Q48 24 30 30Q12 24 14 7Z M30 33L40 43L30 55L20 43Z','M12 8H41L37 34L53 44V52H25L15 47V30Z M13 14H41M15 25H37M19 34L35 30','M10 7H50L47 53H34L30 26L26 53H13Z M10 16H50M24 7V16M36 7V16'][j-3]+'"/></svg>'
+}
+function gearIcon(k){return category(k)<3?icon(item(k)):symbol(category(k),rank(k))}
+function rollChest(){let n=Math.random();return n<.55?1:n<.83?2:n<.97?3:4}
+function treasury(){if(!busy&&!fight&&!run)vault()}
 function chestInfo(){
-let r=s.stock[selected]
-$('chapter').textContent='Chest '+(selected+1)+' of 12 · '+s.keys+(s.keys===1?' key':' keys')
-$('place').innerHTML='<span style="color:'+color[r]+'">'+rar[r]+' chest</span>'
-$('next').textContent='1 boss key · 4 party items'
-$('action').textContent=s.keys?'Use key & open':'Find a boss'
+ $('chapter').textContent=s.keys+' boss key'+(s.keys===1?'':'s')+'   •   One chest per key'
+ $('place').textContent='Sealed treasure'
+ $('next').textContent='Rare 55% · Epic 28% · Legendary 14% · Mythic 3%'
+ $('action').textContent=s.keys?'Unseal chest':'Find a boss'
 }
+
 function act(){
 if(busy||!w.hidden||$('modal').open)return
 if(won)return treasury()
 if(!s.keys)return bossList()
 let full=s.packs.findIndex(b=>b.length>=capacity)
 if(full>=0)return show('<h2>Pack full</h2><p>Free one slot for '+names[full]+'. Your key is safe.</p>'+choice('inventory('+full+')','Manage '+heroes[full]+' gear'))
-lock(true);let r=s.stock[selected],j=s.n%4
+lock(true);let r=rollChest(),j=s.n%6
+s.keys--;s.n++;let rewards=heroes.map((_,h)=>give(r,(h+j)%6,h));save()
 g.className='vault shake';$('action').textContent='Turning key…'
 setTimeout(()=>{g.classList.add('open');burst(color[r]);spinReward(r,j)},420)
 setTimeout(()=>{
-s.keys--;s.n++;s.stock[selected]=rollChest()
-let rewards=heroes.map((_,h)=>give(r,(h+j)%4,h))
-save();hud();won=true
-$('prize').innerHTML='<small style="color:'+color[r]+'">'+rar[r]+' ◆ Party loot</small>'+rewards.map((k,h)=>'<div class="drop">'+icon(item(k))+'<span><small>'+heroes[h]+' · +'+power(k,h)+' power</small>'+title(k)+'</span></div>').join('')
-g.className='vault open win';say(['Four seals. Four names. Nobody walks away empty-handed.','Vex, leave the hinges. We’ve got what we came for.','Run! Don’t stop until we’re past the gate!','The vault knows every one of us.'][j])
-$('action').textContent='Choose another chest';$('next').textContent=stored?'Stronger gear equipped · '+s.keys+(s.keys===1?' key left':' keys left'):'Session only · Saving unavailable';lock(false)
+won=true;hud()
+$('prize').innerHTML='<small style="color:'+color[r]+'">'+rar[r]+' ◆ Party loot</small>'+rewards.map((k,h)=>'<div class="drop">'+gearIcon(k)+'<span><small>'+heroes[h]+' · +'+power(k,h)+' power</small>'+title(k)+'</span></div>').join('')
+g.className='vault open win';say(['Four seals. Four names. Nobody walks away empty-handed.','Vex, leave the hinges. We’ve got what we came for.','Run! Don’t stop until we’re past the gate!','The vault knows every one of us.'][j%4])
+$('action').textContent='Return to vault';$('next').textContent=stored?'Gear added to packs · '+s.keys+(s.keys===1?' key left':' keys left'):'Session only · Saving unavailable';lock(false)
 },3450)}
 const towns=['Oakvale','Highwater','Sunreach'],sellers=[3,1,0],goods=[[[0,1,12],[1,0,25],[1,3,32]],[[2,2,48],[2,0,55],[3,1,85]],[[3,3,95],[4,0,145],[4,2,160],[4,1,155]]]
+goods.forEach((items,t)=>items.push([t+1,4,18+24*t],[t+1,5,20+24*t],[t+1,3,25+24*t]))
 function townList(){
 if(busy||fight)return
 show('<small>'+cash()+'</small><h2>Valley towns</h2>'+choice('apothecary()','Willow & Glass · Potions')+choice('worldShop(1)','Frostmere · Crystal Works')+choice('worldShop(2)','Cinderfall · Ash Market')+'<strong>'+names[s.h]+' · Level '+level()+'</strong>'+xpBar()+''+towns.map((t,i)=>'<button class="row" onclick="shop('+i+')">'+pic(sellers[i],true)+'<span><small>'+t+' · Lv '+shopLv[i]+(level()<shopLv[i]?' · Locked':' · Open')+'</small>'+['Bram’s Trading Post','Orin’s Curios','Mara’s Forge'][i]+'</span></button>').join('')+choice('village()','Talk to the locals in Oakvale')+choice('bossList()','Boss hunts'))
 }
 function shop(t,msg=''){
 let n=sellers[t],locked=level()<shopLv[t]
-show('<small>'+towns[t]+' · '+cash()+'</small>'+pic(n,true)+'<h2>'+people[n]+'’s shop</h2><p>'+(locked?'Reach level '+shopLv[t]+' to shop here. You can preview the gear below.':msg||['“Just in from the eastern road. Take a look.”','“Books, blades and a few things that glow.”','“Every edge tested against dragon scales.”'][t])+'</p><small>Buying for '+names[s.h]+' · Lv '+level()+'</small>'+goods[t].map(([r,j,cost],idx)=>'<button class="row" '+(locked?'disabled':'')+' onclick="buy('+t+','+idx+')">'+icon(art(r,j))+'<span><small style="color:'+color[r]+'">'+rar[r]+' · '+cost+' gold</small>'+label(r,j)+'</span></button>').join('')+choice('townList()','Other towns'))
+show('<small>'+towns[t]+' · '+cash()+'</small>'+pic(n,true)+'<h2>'+people[n]+'’s shop</h2><p>'+(locked?'Reach level '+shopLv[t]+' to shop here. You can preview the gear below.':msg||['“Just in from the eastern road. Take a look.”','“Books, blades and a few things that glow.”','“Every edge tested against dragon scales.”'][t])+'</p><small>Buying for '+names[s.h]+' · Lv '+level()+'</small>'+goods[t].map(([r,j,cost],idx)=>'<button class="row" '+(locked?'disabled':'')+' onclick="buy('+t+','+idx+')">'+symbol(j,r)+'<span><small style="color:'+color[r]+'">'+rar[r]+' · '+cost+' gold</small>'+label(r,j)+'</span></button>').join('')+choice('townList()','Other towns'))
 }
 function buy(t,idx){
 if(level()<shopLv[t])return shop(t);let [r,j,cost]=goods[t][idx]
 if(s.gold<cost)return shop(t,'Earn '+(cost-s.gold)+' more gold by defeating monsters.')
 if(personal().length>=capacity)return shop(t,'Your pack is full.')
-if(personal().some(k=>rank(k)===r&&item(k)===art(r,j)&&(s.data[k]?.upgrade||0)>=Math.floor(level()/5)))return shop(t,'You already own that item.')
+if(personal().some(k=>rank(k)===r&&category(k)===j&&(s.data[k]?.upgrade||0)>=Math.floor(level()/5)))return shop(t,'You already own that item.')
 s.gold-=cost;let k=give(r,j,s.h);save();hud();shop(t,title(k)+(equipped(k)?' equipped by ':' bought for ')+names[s.h]+'.')
 }
 const elites=['Moonfang','The Crimson Guard','Vorr the Deathless','Thorn King'],minorNames=['Icefang pup','Crypt sentry','Cinder drake','Briar spirit']
@@ -643,7 +734,7 @@ if(f.elite)s.eliteWins[i]++
 if(s.q[i]===1)s.q[i]=2
 }}
 save();map()
-show(pic(i)+'<small>'+places[i]+'</small><h2>Victory</h2><strong>'+reward+'</strong>'+xpBar()+'<strong>+'+coins+' gold'+(f.minor?'':' · +1 boss key')+'</strong><p>'+(f.elite?elites[i]:f.minor?minorNames[i]:beasts[i])+' defeated.</p>'+(unlocked?'<small>New hunt · '+unlocked+'</small>':'')+(!f.minor&&s.q[i]===2?choice('talk('+i+')','Return to '+people[i]):'')+(f.minor?choice('dungeon('+i+')','Challenge the boss'):choice('treasury()','Choose a chest'))+choice('bossList()','Boss hunts')+choice('townList()','Visit the shops'))
+show(pic(i)+'<small>'+places[i]+'</small><h2>Victory</h2><strong>'+reward+'</strong>'+xpBar()+'<strong>+'+coins+' gold'+(f.minor?'':' · +1 boss key')+'</strong><p>'+(f.elite?elites[i]:f.minor?minorNames[i]:beasts[i])+' defeated.</p>'+(unlocked?'<small>New hunt · '+unlocked+'</small>':'')+(!f.minor&&s.q[i]===2?choice('talk('+i+')','Return to '+people[i]):'')+(f.minor?choice('dungeon('+i+')','Challenge the boss'):choice('treasury()','Open the vault'))+choice('bossList()','Boss hunts')+choice('townList()','Visit the shops'))
 }
 
 save()
@@ -934,7 +1025,7 @@ let v=s.mods[h][k]||{type:rank(k),used:0}
 show(icon(item(k))+'<h2>'+title(k)+'</h2><p>'+names[h]+' · '+(5-v.used)+' of 5 changes left</p>'+fxNames.map((n,j)=>'<button class="choice" '+(v.used>=5||j===v.type?'disabled':'')+' onclick="changeFx('+k+','+h+','+slot+','+j+')">'+(v.type===j?'✓ ':'')+n+' · '+fxText[j]+'</button>').join('')+choice('inventory('+h+','+slot+','+k+')','Return to inventory'))
 }
 function changeFx(k,h,slot,j){
-if(!personal(h).includes(k)||item(k)%4!==0||j===fxFor(k,h)||!fxNames[j])return
+if(!personal(h).includes(k)||category(k)!==0||j===fxFor(k,h)||!fxNames[j])return
 let used=s.mods[h][k]?.used||0
 if(used>=5)return
 s.mods[h][k]={type:j,used:used+1};save();inventory(h,slot,k)
@@ -1064,7 +1155,7 @@ if(n){
 let pins=[[23,68,npcPic(j),npcs[j],'localQuest('+j+')'],[74,42,npcPic(j+1),npcs[j+1],'localQuest('+(j+1)+')'],[72,17,seal(n===1?2:4),'Rift gate','rifts()'],[26,30,'<i class="sigil">✧</i>','Rune gate','puzzleRoom()'],[74,78,pic(n===1?0:2),n===1?'Ice den':'Lava den','start('+(n===1?0:2)+',true)']]
 w.innerHTML=pins.map(([x,y,art,name,fn])=>'<button class="pin" style="left:'+x+'%;--y:'+y/100+'" onclick="'+fn+'">'+art+'<span>'+name+'</span></button>').join('')+'<button id="objective" onclick="worldShop('+n+')"><small>'+realms[n]+'</small>Visit the market</button>'
 }
-w.insertAdjacentHTML('beforeend','<div id="routes"><button onclick="atlas()">'+realms[n]+' · '+modes[s.mode]+'</button>'+realms.map((v,i)=>i===n?'':'<button class="gate g'+i+'" onclick="travel('+i+')">◈ '+v+'</button>').join('')+'</div><button id="mini" aria-label="Open world atlas" onclick="atlas()"><canvas width="100" height="60" id="radar"></canvas></button>')
+w.insertAdjacentHTML('beforeend','<div id="routes"><button id="help" aria-label="Tutorial" onclick="guide()">?</button><button onclick="atlas()">'+realms[n]+' · '+modes[s.mode]+'</button>'+realms.map((v,i)=>i===n?'':'<button class="gate g'+i+'" onclick="travel('+i+')">◈ '+v+'</button>').join('')+'</div><button id="mini" aria-label="Open world atlas" onclick="atlas()"><canvas width="100" height="60" id="radar"></canvas></button>')
 }
 const specials=[['Glacier Needle','Rimeguard','Mirror Charm','Glacier Codex'],['Cinder Fang','Scoria Mail','Ember Chain','Ashen Grimoire']]
 function worldShop(n,msg=''){
@@ -1129,7 +1220,7 @@ function spinReward(r,j){
 let reel=document.createElement('div');reel.id='carousel'
 let order=Array.from({length:24},(_,i)=>(i+s.h)%4)
 reel.style.setProperty('--shine',color[r])
-reel.innerHTML='<small>'+rar[r]+' ◆ Four treasures recovered</small><section><div>'+order.map(h=>'<article>'+icon(art(r,(j+h)%4))+'<span>'+names[h]+'</span></article>').join('')+'</div></section><strong>'+names[s.h]+' · '+label(r,(j+s.h)%4)+'</strong>'
+reel.innerHTML='<small>'+rar[r]+' ◆ Four treasures recovered</small><section><div>'+order.map(h=>'<article>'+symbol((j+h)%6,r)+'<span>'+names[h]+'</span></article>').join('')+'</div></section><strong>'+names[s.h]+' · '+label(r,(j+s.h)%6)+'</strong>'
 g.append(reel);setTimeout(()=>reel.remove(),3010)
 }
 document.addEventListener('keydown',e=>{
@@ -1140,7 +1231,16 @@ if((fight||field())&&['KeyH','KeyM'].includes(e.code))drink(e.code==='KeyH'?0:1)
 
 
 requestAnimationFrame(loop)
+if(!s.kit){
+ for(let i=0;i<4;i++)if(!personal(i).length){
+   for(let j=0;j<6;j++){let k=give(0,j,i);s.gear[i][j]=k}
+   let spare=give(0,0,i);s.data[spare].custom=['Hazel bow','Dusk knife','Scout axe','Rune wand'][i]
+   s.mods[i][spare]={type:i+1,used:0}
+ }
+ s.kit=true
+}
 save();map()
+if(!s.guideSeen){s.guideSeen=true;save();guide()}
 </script></html>
 
 
