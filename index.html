@@ -138,13 +138,22 @@ header small{letter-spacing:.6px;font-size:10px}header b{font-size:16px}
 .card small{margin-top:4px}
 #hint{font-size:11px}
 @media(max-width:380px){header .face{width:29px;height:29px}header{padding:0 2%}header small{font-size:9px}#pack svg{width:20px}}
+
+.abyss,#enemy.deep .beast{background:url(asset-8.png) 0 0/200%;background-position:var(--pos)}
+.hunt em{display:block;color:#edb696;font:13px Arial;margin-top:4px}
+.hunt span{font-size:18px}
+.hunt small{font-size:10px;letter-spacing:1px}
+.threat{color:#ffae8c;font:15px/1.55 Arial;background:#301c1b;padding:8px;border-radius:6px}
+#intent.danger{background:#7e211a;border:1px solid #ff9679;color:#fff2d2;padding:6px;border-radius:5px;letter-spacing:1px;font-size:13px}
+#health{z-index:2}#moves #life{letter-spacing:1px}
+@media(max-width:380px){nav button{padding:3px 0;font-size:11px}}
 </style>
 <main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
 <header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
 <button id="pack"><svg viewBox="0 0 32 36"><path d="M11 7V3H21V7M5 15Q5 6 16 6T27 15V32H5ZM5 18H27M10 23H22V29H10ZM13 15H19V20H13Z"/></svg><span><b>Inventory</b><small id="count"></small></span></button><button id="money" onclick="townList()"></button></header>
 <div id="title"><small id="chapter"></small><h2 id="place"></h2></div>
 <button id="hit" aria-label="Open chest"></button><div id="prize"></div>
-<footer><small id="speaker"></small><div id="quote" aria-live="polite"></div><button class="primary" id="action">Open chest</button><div id="next"></div></footer><div id="world"></div><nav><button id="mapBtn" onclick="map()"><svg viewBox="0 0 32 32"><path d="M3 6 12 3 21 6 30 3V26L21 30 12 27 3 30ZM12 3V27M21 6V30"/></svg>Map</button><button id="questBtn" onclick="journal()"><svg viewBox="0 0 32 32"><path d="M6 3H27V29H6Q2 29 4 24V6ZM5 24H27M10 10H22M10 15H20"/></svg>Quests</button><button id="vaultBtn" onclick="treasury()"><svg viewBox="0 0 32 32"><path d="M3 14Q3 5 10 5H22Q29 5 29 14V28H3ZM3 15H29M13 13H19V20H13ZM8 5V28M24 5V28"/></svg>Vault</button><button id="sheetBtn" onclick="sheet()"><svg viewBox="0 0 32 32"><path d="M16 3 28 8V16Q28 24 16 30Q4 24 4 16V8ZM16 9V24M10 15H22"/></svg>Heroes</button><button onclick="townList()"><svg viewBox="0 0 32 32"><path d="M3 14 7 4H25L29 14ZM6 14V28H26V14M12 28V19H20V28M11 14 13 4M21 14 19 4"/></svg>Towns</button></nav></main>
+<footer><small id="speaker"></small><div id="quote" aria-live="polite"></div><button class="primary" id="action">Open chest</button><div id="next"></div></footer><div id="world"></div><nav><button id="mapBtn" onclick="map()"><svg viewBox="0 0 32 32"><path d="M3 6 12 3 21 6 30 3V26L21 30 12 27 3 30ZM12 3V27M21 6V30"/></svg>Map</button><button id="questBtn" onclick="journal()"><svg viewBox="0 0 32 32"><path d="M6 3H27V29H6Q2 29 4 24V6ZM5 24H27M10 10H22M10 15H20"/></svg>Quests</button><button id="vaultBtn" onclick="treasury()"><svg viewBox="0 0 32 32"><path d="M3 14Q3 5 10 5H22Q29 5 29 14V28H3ZM3 15H29M13 13H19V20H13ZM8 5V28M24 5V28"/></svg>Vault</button><button id="sheetBtn" onclick="sheet()"><svg viewBox="0 0 32 32"><path d="M16 3 28 8V16Q28 24 16 30Q4 24 4 16V8ZM16 9V24M10 15H22"/></svg>Heroes</button><button onclick="townList()"><svg viewBox="0 0 32 32"><path d="M3 14 7 4H25L29 14ZM6 14V28H26V14M12 28V19H20V28M11 14 13 4M21 14 19 4"/></svg>Towns</button><button onclick="bossList()"><svg viewBox="0 0 32 32"><path d="M4 5 12 10 16 4 20 10 28 5 26 21 16 29 6 21Z M8 14 14 18 10 19Z M24 14 18 18 22 19Z M16 21V26"/></svg>Bosses</button></nav></main>
 <dialog id="modal"><button id="close" aria-label="Close">×</button><div id="panel"></div></dialog>
 <script>
 const $=id=>document.getElementById(id), heroes=['Elf','Rogue','Hunter','Summoner'], names=['Elowen','Vex','Kellan','Nyra'], stats=[[6,10,8],[8,11,5],[11,8,5],[5,7,12]], traits=['Reads the oldest seals.','Hears the pins turn inside a lock.','Tracks the beast behind the walls.','Knows the names of restless spirits.']
@@ -178,7 +187,7 @@ $('hero').animate([{filter:'brightness(3)'},{filter:'none'}],1200)
 return msg}
 const bounty=(i,elite=false)=>30+15*(elite?eliteLv:bossLv)[i]
 function save(){try{localStorage.nightvault1=JSON.stringify(s)}catch{stored=false}}
-const tier=i=>[0,1,3,4][i>>2], position=(i,n)=>'--pos:'+i%n*100/(n-1)+'% '+Math.floor(i/n)*100/(n-1)+'%',face=i=>'<i class="face" style="'+position(i,2)+'"></i>',icon=i=>'<i class="icon" style="'+position(i,4)+';--tone:'+color[tier(i)]+'"></i>'
+const tier=i=>[0,1,3,4][i>>2], position=(i,n)=>'--pos:'+i%n*100/(n-1)+'% '+Math.floor(i/n)*100/(n-1)+'%',face=i=>'<i class="face" style="'+position(i%4,2)+'"></i>',icon=i=>'<i class="icon" style="'+position(i,4)+';--tone:'+color[tier(i)]+'"></i>'
 const item=k=>s.data[k]?.i??route[k%16],power=(k,h=s.h)=>[3,7,11,16,24][rank(k)]+(s.data[k]?0:Math.floor(k/16)*2)+(item(k)%4===h?4:0),title=k=>s.data[k]?label(rank(k),item(k)%4):loot[item(k)]+(k>=16?' +'+Math.floor(k/16):'')
 function hud(){
 $('hero').innerHTML=face(s.h)+'<span><b>'+names[s.h]+'</b><small>'+heroes[s.h]+' · Lv '+level()+'</small>'+xpBar()+'</span>'
@@ -224,7 +233,7 @@ const speech=[
 const skill=['Moonshot','Twin strike','Pierce','Soul drain'],effect=['Heal 14 HP','Double hit','Heavy hit','Heal 22 HP'],w=$('world'),g=$('game')
 s.q??=[0,0,0,0];s.wins??=[0,0,0,0]
 const bonus=()=>4*(level()-1)+s.q.filter(v=>v===3).length*4, strength=()=>24+bonus()+Object.values(s.gear[s.h]).reduce((a,b)=>a+power(b),0)
-const pic=(i,npc=false)=>'<i class="portrait '+(npc?'person':'beast')+'" style="'+position(i,2)+'"></i>'
+const pic=(i,npc=false)=>'<i class="portrait '+(npc?'person':i>=4?'abyss':'beast')+'" style="'+position(i%4,2)+'"></i>'
 const available=i=>i===0||i===3||s.q[i-1]===3
 const state=i=>available(i)?['Talk to '+people[i],'Defeat '+beasts[i],'Return to '+people[i],'Completed'][s.q[i]]:'Finish '+quests[i-1]
 let fight=null
@@ -254,23 +263,24 @@ show(pic(i,true)+'<small>'+jobs[i]+' · '+quests[i]+'</small><h2>'+people[i]+'</
 function accept(i){s.q[i]=s.wins[i]?2:1;save();map();if(s.q[i]===2)talk(i);else dungeon(i)}
 function finish(i){if(s.q[i]!==2)return;s.q[i]=3;let reward=gain(45);save();map();talk(i);$('panel').insertAdjacentHTML('afterbegin','<strong>'+reward+' · +4 party power</strong>')}
 function dungeon(i){
-show(pic(i)+'<small>'+places[i]+' · Lv '+bossLv[i]+' ◆ '+['Ice tunnels','Bell tower','Dragon roost','Ancient grove'][i]+'</small><h2>'+beasts[i]+'</h2><p>'+['Claw marks lead into the dark. A low growl shakes loose a shower of ice.','A suit of armor steps off its plinth. The bell rope coils around its fist.','A mountain of scales stirs. “One more step, little spark, and you’re ash.”','The trail ends at a wagon tangled in branches. Two golden eyes open.'][i]+'</p><small>'+heroes[s.h]+' · Lv '+level()+' · '+strength()+' power</small><p>'+skill[s.h]+' · '+effect[s.h]+'</p>'+(!available(i)?choice('journal()','Quest required · '+quests[i-1]):!s.q[i]?choice('talk('+i+')','Speak to '+people[i]+' first'):choice('start('+i+')','Fight · '+bounty(i)+' XP · 1 key + '+[30,45,65,35][i]+' gold')+(s.q[i]===2?choice('talk('+i+')','Turn in quest'):''))+(s.wins[i]?choice('start('+i+',false,true)','Lv '+eliteLv[i]+' · '+elites[i]+' · 1 key + 90 gold'):'')+choice('start('+i+',true)','Hunt '+minorNames[i]+' · 24 XP + 12 gold')+choice('sheet()','Change hero'))
+show(pic(i)+'<small>'+places[i]+' · Lv '+bossLv[i]+' ◆ '+['Ice tunnels','Bell tower','Dragon roost','Ancient grove'][i]+'</small><h2>'+beasts[i]+'</h2><p>'+['Claw marks lead into the dark. A low growl shakes loose a shower of ice.','A suit of armor steps off its plinth. The bell rope coils around its fist.','A mountain of scales stirs. “One more step, little spark, and you’re ash.”','The trail ends at a wagon tangled in branches. Two golden eyes open.'][i]+'</p><small>'+heroes[s.h]+' · Lv '+level()+' · '+strength()+' power</small><p>'+skill[s.h]+' · '+effect[s.h]+'</p>'+preview(i)+(!available(i)?choice('journal()','Quest required · '+quests[i-1]):!s.q[i]?choice('talk('+i+')','Speak to '+people[i]+' first'):choice('start('+i+')','Fight · '+bounty(i)+' XP · 1 key + '+[30,45,65,35][i]+' gold')+(s.q[i]===2?choice('talk('+i+')','Turn in quest'):''))+(s.wins[i]?choice('start('+i+',false,true)','Lv '+eliteLv[i]+' · '+elites[i]+' · Heavy −'+threat(i,true).smash+' · 1 key + 90 gold'):'')+choice('start('+i+',true)','Hunt '+minorNames[i]+' · 24 XP + 12 gold')+choice('sheet()','Change hero'))
 }
 function start(i,minor=false,elite=false){if(elite&&!s.wins[i])return;
-if(!minor&&(!available(i)||!s.q[i]))return
+if(i>=4?!huntOpen(i):!minor&&(!available(i)||!s.q[i]))return
 $('modal').close();g.className='fighting';w.hidden=false
-let lv=elite?eliteLv[i]:minor?1:bossLv[i],max=minor?44:55+lv*14+(elite?35:0),life=95+stats[s.h][0]*2+8*(level()-1)
-fight={i,lv,elite,minor,max,life,hp:life,enemy:max,turn:1,cd:0,atk:Math.round(10+strength()*.28+stats[s.h][1]*.5)}
+let t=threat(i,elite),lv=minor?1:t.lv,max=minor?44:t.max,life=95+stats[s.h][0]*2+8*(level()-1)
+fight={i,lv,t,saved:false,elite,minor,max,life,hp:life,enemy:max,turn:1,cd:0,atk:Math.round(10+strength()*.28+stats[s.h][1]*.5)}
 $('pack').disabled=$('hero').disabled=true
-w.innerHTML='<div id="battle"><div id="enemy" class="'+(elite?'elite':'')+'"><i id="body" class="beast '+(minor?'minor':'')+' " style="'+position(i,2)+'"></i><div id="health">Lv '+lv+' · '+(elite?'Elite · '+elites[i]:minor?minorNames[i]:'Boss · '+beasts[i])+'<div class="meter"><div id="red"></div></div><small id="intent"></small></div><button id="escape" onclick="map()">Retreat</button></div><div id="moves"><small id="life"></small><div class="meter"><div id="green"></div></div><p id="report" aria-live="polite"></p><section><button onclick="move(0)">Strike<small>Attack</small></button><button id="cast" onclick="move(1)"></button><button onclick="move(2)">Guard<small>Heal 12</small></button></section></div></div>'
-paint('Watch incoming damage. Guard to soften big hits.')
+w.innerHTML='<div id="battle"><div id="enemy" class="'+(i>=4?'deep':elite?'elite':'')+'"><i id="body" class="beast '+(minor?'minor':'')+' " style="'+position(i%4,2)+'"></i><div id="health">Lv '+lv+' · '+(elite?'Elite · '+elites[i]:minor?minorNames[i]:'Boss · '+beasts[i])+'<div class="meter"><div id="red"></div></div><small id="intent"></small></div><button id="escape" onclick="map()">Retreat</button></div><div id="moves"><small id="life"></small><div class="meter"><div id="green"></div></div><p id="report" aria-live="polite"></p><section><button onclick="move(0)">Strike<small>Attack</small></button><button id="cast" onclick="move(1)"></button><button onclick="move(2)">Guard<small>Heal 12</small></button></section></div></div>'
+paint(minor?'Win to earn XP and gold.':'Guard heavy hits. Second Wind restores 12% HP once at critical health.')
 }
-function damage(){return (fight.minor?8:10+Math.ceil(fight.lv*1.6))*(fight.turn%(fight.elite?[2,3,3,4][fight.i]:3)?1:2)}
+function damage(){return fight.minor?8:isHeavy(fight)?fight.t.smash:fight.t.hit}
 function paint(msg){
 let f=fight
 $('red').style.width=f.enemy/f.max*100+'%';$('green').style.width=f.hp/f.life*100+'%'
-$('intent').textContent=f.enemy+' HP  ·  '+(f.turn%(f.elite?[2,3,3,4][f.i]:3)?'Attack':['Frost bite','Cleave','Dragon fire','Root crush'][f.i])+' −'+damage()
-$('life').textContent=names[s.h]+'  ◆  '+f.hp+' / '+f.life+' HP'
+$('intent').className=isHeavy(f)?'danger':''
+$('intent').textContent=f.enemy+' HP · '+(isHeavy(f)?'HEAVY · '+moves[f.i]:'Attack')+' −'+damage()
+$('life').textContent=names[s.h]+'  ◆  '+f.hp+' / '+f.life+' HP'+(f.minor?'':f.saved?' · Wind used':' · Wind ready')
 $('cast').innerHTML=skill[s.h]+'<small>'+(f.cd?f.cd+' turns':effect[s.h])+'</small>'
 $('report').textContent=msg
 document.querySelectorAll('#moves button,#escape').forEach(b=>b.disabled=busy||b.id==='cast'&&!!f.cd)
@@ -287,10 +297,13 @@ setTimeout(()=>{
 if(!f.enemy)return victory(f)
 $('body').className=(f.minor?'minor ':'')+'beast lunge'
 let loss=m===2?Math.ceil(damage()*.18):damage()
-f.hp=Math.max(0,f.hp-loss);f.turn++;paint(msg+'You took '+loss+'.')
+let regained=receive(f,loss,isHeavy(f))
+let report=regained?'Second Wind! +'+regained+' HP after '+loss+' damage.':msg+'You took '+loss+'.'
+if(regained)$('moves').animate([{background:'#256f59'},{background:'transparent'}],1200)
+f.turn++;paint(report)
 setTimeout(()=>{busy=false
 if(!f.hp){map();show('<small>Retreat</small><h2>Back at camp</h2><p>Your party recovered. Try guarding on heavy attacks or equip stronger gear.</p>'+choice('start('+i+','+f.minor+','+f.elite+')','Try again')+choice('inventory()','Equip gear'));return}
-$('body').className=(f.minor?'minor ':'')+'beast';$('enemy').querySelector('b').remove();paint(msg+'You took '+loss+'.')
+$('body').className=(f.minor?'minor ':'')+'beast';$('enemy').querySelector('b').remove();paint(report)
 },330)
 },380)}
 const rollChest=()=>Math.floor(Math.random()*5)
@@ -351,18 +364,84 @@ if(personal().some(k=>rank(k)===r&&item(k)===art(r,j)))return shop(t,'You alread
 s.gold-=cost;let k=give(r,j,s.h);save();hud();shop(t,title(k)+(equipped(k)?' equipped by ':' bought for ')+names[s.h]+'.')
 }
 const elites=['Moonfang','The Crimson Guard','Vorr the Deathless','Thorn King'],minorNames=['Icefang pup','Crypt sentry','Cinder drake','Briar spirit']
+const challengers=['Ironhide','The Tide Queen','Cinderheart','The Raven Emperor']
+const domains=['Briar Pass','Drowned Palace','Obsidian Pit','Eclipse Spire']
+const moves=['Frost bite','Grave cleave','Dragon fire','Root crush','Tusk charge','Tidal surge','Magma fist','Eclipse']
+const goldDrop=[30,45,65,35,48,68,96,130]
+const cycles=[[2,3],[3],[2,3],[2],[3,2],[2,2,3],[3,2,2],[2,3,2]]
+s.hunts??=[0,0,0,0]
+s.eliteWins??=[0,0,0,0]
+bossLv.push(4,8,13,18)
+beasts.push(...challengers);places.push(...domains)
+const cleared=()=>s.wins.reduce((a,b)=>a+b,0)+s.hunts.reduce((a,b)=>a+b,0)
+const kills=(i,elite=false)=>i>=4?s.hunts[i-4]:elite?s.eliteWins[i]:Math.max(0,s.wins[i]-s.eliteWins[i])
+function threat(i,elite=false){
+let lv=(elite?eliteLv:bossLv)[i],wins=kills(i,elite)
+let scaling=1+.035*Math.min(12,cleared())+.10*Math.min(wins,6)+.025*Math.log2(1+cleared())
+let max=Math.round((65+lv*14+(elite?30:0))*scaling)
+let hit=Math.round((11+lv*1.35)*Math.sqrt(scaling))
+return {lv,max,hit,smash:Math.ceil(hit*2.65),wins}
+}
+function isHeavy(f){
+if(f.minor)return false
+let pattern=f.elite?[2,2,3]:cycles[f.i],n=f.turn%pattern.reduce((a,b)=>a+b,0)
+if(!n)return true
+for(let step of pattern){n-=step;if(n===0)return true}
+return false
+}
+function receive(f,loss,heavy){
+f.hp=Math.max(0,f.hp-loss)
+if(heavy&&!f.saved&&f.hp<=f.life*.15){
+f.saved=true
+let heal=Math.ceil(f.life*.12)
+f.hp+=heal
+return heal
+}
+return 0
+}
+function huntOpen(i){return i===4?cleared()>0:s.hunts[i-5]>0}
+function preview(i,elite=false){
+let t=threat(i,elite)
+return '<div class="threat"><strong>'+t.max+' HP · '+t.hit+' damage</strong><br>'+moves[i]+' · '+t.smash+' heavy damage</div>'
+}
+function lair(i){
+let j=i-4
+show(pic(i)+'<small>'+domains[j]+' · Level '+bossLv[i]+'</small><h2>'+beasts[i]+'</h2><p>'+[
+'The boar paws the earth. Every second turn it charges. Guard when the warning glows.',
+'The tide rises twice before it recedes. Watch for back-to-back waves with only one quiet turn between.',
+'The titan’s fists cool slowly after the first slam. Then the blows come faster.',
+'His crown blots out the sun. Save your strongest spells for the gaps between eclipses.'
+][j]+'</p>'+preview(i)+'<p>'+names[s.h]+' · Lv '+level()+' · '+strength()+' power</p>'+
+(huntOpen(i)?choice('start('+i+')','Fight · '+bounty(i)+' XP · '+goldDrop[i]+' gold · 1 key'):'<p>Defeat '+(i===4?'any valley boss':beasts[i-1])+' first.</p>')+choice('bossList()','All bosses'))
+}
 function bossList(){
 if(busy||fight)return
 map()
-show('<small>'+cash()+'</small><h2>Boss hunts</h2><p>Every boss victory earns one key, even on repeat hunts.</p>'+beasts.map((v,i)=>'<button class="row" onclick="dungeon('+i+')">'+pic(i)+'<span><small>'+places[i]+' · Level '+bossLv[i]+'</small>'+v+' · '+[30,45,65,35][i]+' gold</span></button>').join(''))
+let row=i=>{
+let locked=i>=4&&!huntOpen(i),t=threat(i)
+return '<button class="row hunt" onclick="'+(i>=4?'lair':'dungeon')+'('+i+')">'+pic(i)+'<span><small>Lv '+t.lv+' · '+places[i]+'</small>'+beasts[i]+'<em>'+(locked?'Defeat '+(i===4?'a valley boss':beasts[i-1])+' first':moves[i]+' · '+t.smash+' heavy damage')+'</em></span></button>'
+}
+show('<small>'+cleared()+' victories · '+cash()+'</small><h2>Boss hunts</h2><p>Every win strengthens all bosses. Rematches grow tougher still. Guard against heavy attacks.</p><small>Beyond the valley</small>'+[4,5,6,7].map(row).join('')+'<small>Valley bosses · win to unlock elites</small>'+[0,3,1,2].map(row).join(''))
+$('modal').scrollTop=0
 }
 function victory(f){
-let i=f.i,coins=f.elite?90:f.minor?12:[30,45,65,35][i]
-busy=false;s.gold+=coins;let reward=gain(f.minor?24:bounty(i,f.elite))
-if(!f.minor){s.keys++;s.wins[i]++;if(s.q[i]===1)s.q[i]=2}
+let i=f.i,coins=f.elite?90:f.minor?12:goldDrop[i]
+busy=false;s.gold+=coins;let reward=gain(f.minor?24:bounty(i,f.elite)),unlocked=''
+if(!f.minor){
+s.keys++
+if(i>=4){
+if(!s.hunts[i-4]&&i<7)unlocked=beasts[i+1]
+s.hunts[i-4]++
+}else{
+if(!cleared())unlocked=beasts[4]
+s.wins[i]++
+if(f.elite)s.eliteWins[i]++
+if(s.q[i]===1)s.q[i]=2
+}}
 save();map()
-show(pic(i)+'<small>'+places[i]+'</small><h2>Victory</h2><strong>'+reward+'</strong>'+xpBar()+'<strong>+'+coins+' gold'+(f.minor?'':' · +1 boss key')+'</strong><p>'+(f.elite?elites[i]:f.minor?minorNames[i]:beasts[i])+' defeated. You have '+cash()+'.</p>'+(!f.minor&&s.q[i]===2?choice('talk('+i+')','Return to '+people[i]):'')+(f.minor?choice('dungeon('+i+')','Challenge the boss'):choice('treasury()','Choose a chest'))+choice('townList()','Visit the shops'))
+show(pic(i)+'<small>'+places[i]+'</small><h2>Victory</h2><strong>'+reward+'</strong>'+xpBar()+'<strong>+'+coins+' gold'+(f.minor?'':' · +1 boss key')+'</strong><p>'+(f.elite?elites[i]:f.minor?minorNames[i]:beasts[i])+' defeated.</p>'+(unlocked?'<small>New hunt · '+unlocked+'</small>':'')+(!f.minor&&s.q[i]===2?choice('talk('+i+')','Return to '+people[i]):'')+(f.minor?choice('dungeon('+i+')','Challenge the boss'):choice('treasury()','Choose a chest'))+choice('bossList()','Boss hunts')+choice('townList()','Visit the shops'))
 }
+
 save()
 const keys=new Set(),spells=['Starfire','Shadow bolt','Storm shot','Soul flare'],hues=['#6effc5','#ff867c','#78dfff','#d7a2ff']
 let wild,walking=false
