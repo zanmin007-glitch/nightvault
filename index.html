@@ -630,6 +630,29 @@ html,body{height:100%;overflow:hidden}
 #game #terrain .roamer{pointer-events:none}
 
 
+#vitals,#wayfinder{position:absolute;z-index:32;top:max(12px,env(safe-area-inset-top));color:#f6d797}
+#vitals{left:12px;display:flex;align-items:center;filter:drop-shadow(0 3px 5px #000a);pointer-events:none}
+#game #sigil,#game #wayfinder{width:46px;height:46px;min-width:0;min-height:0;border:1px solid #ddb574;background:#09131dea;box-shadow:inset 0 0 0 3px #121722,0 0 0 1px #23160e;padding:3px;border-radius:50%;pointer-events:auto}
+#game #sigil{z-index:2;position:relative;width:54px;height:54px}
+#sigil .face{width:100%;height:100%;border-color:#6a5839}
+#sigil em{position:absolute;left:50%;bottom:-7px;translate:-50% 0;color:#ffe5a7;font:700 12px Cinzel,Georgia;background:#111520;border:1px solid #c7a463;border-radius:10px;padding:0 6px}
+.gauges{margin-left:-14px;display:grid;gap:2px;padding:3px 6px 3px 10px;width:clamp(139px,35vw,185px);background:#090f19e8;border:1px solid #ac8d57;border-radius:0 9px 9px 0}
+.gauges>div{position:relative;height:15px;background:#211c27;overflow:hidden;border-radius:0 6px 6px 0}
+.gauges b{display:block;height:100%;transition:width .18s;background:linear-gradient(#dc6658,#a62739 50%,#6e1324)}
+#flowbar b{background:linear-gradient(#66bddc,#246398 50%,#134169)}
+#advance{height:3px}
+#advance b{background:#f3c269}
+.gauges span{position:absolute;inset:0 0 0 8px;font:700 11px/15px system-ui;color:white;text-shadow:0 1px 2px #000}
+#game #wayfinder{right:13px;top:max(16px,env(safe-area-inset-top));box-shadow:0 3px 8px #0009}
+#wayfinder svg{display:block;width:100%;height:100%}
+#game .wounded #sigil{box-shadow:0 0 14px #fa3723}
+#game:is(.vault,[data-menu]) :is(#vitals,#wayfinder),#game:is(.raid,.fighting) #wayfinder{display:none}
+#game.fighting:not([data-menu]) #world #battle #health{display:block!important;position:absolute;inset:16px 12px auto auto;width:min(38%,310px);font-size:clamp(11px,2.5vw,16px);background:#110e19df;border:1px solid #926b46;border-radius:6px;padding:6px;transform:none;color:#f6d797}
+#game.fighting:not([data-menu]) #world #battle #health .meter{margin-top:3px;height:7px}
+@media(max-width:360px){#game #vitals{transform:scale(.85);transform-origin:left top}}
+
+#game #terrain #walker{width:64px;height:80px;background:url(asset-16.png) no-repeat;background-size:900% 1600%;image-rendering:pixelated;pointer-events:none}
+
 </style>
 <main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
 <header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
@@ -771,6 +794,7 @@ const state=i=>available(i)?['Talk to '+people[i],'Defeat '+beasts[i],'Return to
 let fight=null
 function map(){
 if(busy)return
+anchor()
 controls(false)
 score(true);run=null;$('money').disabled=false;
 fight=null;lock(false);$('modal').close();won=false;g.className='';w.hidden=false;hud()
@@ -781,6 +805,7 @@ w.innerHTML=[[75,49],[22,29],[75,13],[70,72],[24,65]].map(([x,y],i)=>'<button cl
 worldPins();startField()
 }
 function vault(){
+anchor()
 if(busy||fight||run)return
 $('modal').close();w.hidden=true;controls(false);g.className='vault';won=false;ready();chestInfo();$('mapBtn').className='';$('vaultBtn').className='on'
 }
@@ -803,7 +828,7 @@ function nightArt(i){
 let n=i-8
 return '<i class="portrait warden crown" style="--pos:'+n%3*50+'% '+Math.floor(n/3)*100+'%;filter:hue-rotate(105deg)"></i>'
 }
-function start(i,minor=false,elite=false,rift=null){if(elite&&!s.wins[i])return;
+function start(i,minor=false,elite=false,rift=null){anchor();if(elite&&!s.wins[i])return;
 if(!rift&&(i>=4?!huntOpen(i):!minor&&(!available(i)||!s.q[i])))return
 $('modal').close();controls(false);g.className='fighting';w.hidden=false
 let t=threat(i,elite),lv=minor?1:t.lv,max=minor?Math.round(44*danger()):t.max,life=lifeMax()
@@ -1090,6 +1115,7 @@ show(seal(i)+'<small>Level '+depths[i]+' · Tier '+(1+s.riftWins[i])+'</small><h
 $('modal').scrollTop=0
 }
 function enterRift(i){
+anchor()
 if(!gate(i)||busy||fight||run)return
 $('modal').close();won=false;w.hidden=false;controls(false);g.className='raid';$('hero').disabled=$('pack').disabled=$('money').disabled=true
 w.innerHTML='<div id="raidbar"><div><small id="stage"></small><b id="targetName"></b></div><button onclick="pauseRun()">Pause</button></div>'
@@ -1233,6 +1259,63 @@ return false
 
 const keys=new Set(),spells=['Starfire','Shadow bolt','Storm shot','Soul flare'],hues=['#6effc5','#ff867c','#78dfff','#d7a2ff']
 let wild,walking=false
+const camps=new Map()
+function stride(a){
+ let dx=a.x-(a.oldX??a.x),dy=a.y-(a.oldY??a.y),distance=Math.hypot(dx,dy)
+ let frame=0
+ if(distance>.01){
+  a.facing=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)
+  a.stride=((a.stride||0)+distance)%96
+  frame=1+Math.floor(a.stride/12)
+ }else a.stride=0
+ let row=4*s.h+(a.facing||0),key=9*row+frame
+ if(a.frameKey!==key){$('walker').style.backgroundPosition=(frame*12.5)+'% '+(row*100/15)+'%';a.frameKey=key}
+}
+function anchor(){
+ let a=wild
+ if(!a?.objects||a.hp<=0)return
+ s.locations??={}
+ s.locations[a.realm]=[a.x,a.y]
+ camps.set(a.realm,{mode:a.mode,mobs:a.mobs.map(({x,y,hp,dead})=>({x,y,hp,dead}))})
+ save()
+}
+function resumeTrail(a){
+ a.realm=s.realm;a.mode=s.mode
+ let p=s.locations?.[a.realm]
+ if(p&&p[0]>=16&&p[0]<=1584&&p[1]>=23&&p[1]<=1060&&!solid(a,p[0],p[1])){
+  a.x=p[0];a.y=p[1]
+ }
+ let camp=camps.get(a.realm)
+ if(camp?.mode===s.mode)a.mobs.forEach((m,i)=>{
+  let old=camp.mobs[i];if(!old)return
+  Object.assign(m,old)
+  m.el.hidden=!!m.dead
+  m.el.lastChild.style.width=Math.min(100,Math.max(0,m.hp/enemyHealth()*100))+'%'
+  spot(m.el,m.x,m.y)
+ })
+ a.buddy.x=a.x-27;a.buddy.y=a.y+15
+ spot($('walker'),a.x,a.y)
+ camera(a)
+}
+window.addEventListener('pagehide',anchor)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)anchor()})
+g.insertAdjacentHTML('beforeend',`<aside id="vitals"><button id="sigil" aria-label="Toggle controls" onclick="controls()"></button><div class="gauges"><div id="lifebar"><b></b><span></span></div><div id="flowbar"><b></b><span></span></div><div id="advance"><b></b></div></div></aside><button id="wayfinder" aria-label="World map" onclick="atlas()"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="13"/><path d="M3 20H37M20 3V37M10 10l20 20M10 30l20-20" opacity=".55"/><path d="M26 5L24 22L14 35L16 18Z" fill="#233445"/><path d="M26 5L24 22L16 18Z" fill="currentColor"/></svg></button>`)
+function meters(a){
+ if(!a)return
+ let p=progress(),tag=s.h+'-'+p.lvl
+ if($('sigil').dataset.hero!==tag){
+  $('sigil').dataset.hero=tag
+  $('sigil').innerHTML=face(s.h)+'<em>'+p.lvl+'</em>'
+ }
+ for(let [id,value,limit,unit] of [['lifebar',a.hp,a.life,'HP'],['flowbar',a.mp,mpMax(),'MP'],['advance',p.pct,100,'']]){
+  let bar=$(id),percent=Math.min(100,Math.max(0,100*value/limit)).toFixed(1)+'%'
+  if(bar.firstChild.style.width!==percent)bar.firstChild.style.width=percent
+  let line=unit?unit+'  '+Math.max(0,Math.floor(value))+' / '+limit:p.xp+' / '+p.need+' XP'
+  if(bar.title!==line){bar.title=line;if(unit)bar.lastChild.textContent=line}
+ }
+ $('vitals').classList.toggle('wounded',a.hp<=a.life*.25)
+}
+
 function resetInput(){keys.clear();if(wild){wild.dx=wild.dy=0;wild.held=false}}
 window.addEventListener('blur',resetInput)
 document.addEventListener('visibilitychange',resetInput)
@@ -1250,7 +1333,7 @@ let closest=pins.map(p=>{let b=p.getBoundingClientRect();return [Math.hypot(pars
 if(closest[0]<120)closest[1].click();else notice('Move closer to a landmark')
 }
 function notice(t){$('hint').textContent=t;wild.hint=2.2}
-function spot(n,x,y){n.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-(!run&&n.id==='walker'?24:0))+'px) translate(-50%,-50%)'}
+function spot(n,x,y){n.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-(n.id==='walker'?32:0))+'px) translate(-50%,-50%)'}
 function startField(){
 for(let el of w.querySelectorAll('.pin'))el.setAttribute('aria-label',el.querySelector('span').textContent)
 resetInput()
@@ -1275,7 +1358,7 @@ $('bolt').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);wild.
 $('bolt').onlostpointercapture=()=>wild.held=false
 $('bolt').onclick=e=>{if(!e.detail)cast(false)}
 $('nova').onclick=()=>cast(true)
-spot($('walker'),wild.x,wild.y)
+$('walker').replaceChildren();stride(wild);spot($('walker'),wild.x,wild.y)
 }
 function flash(x,y,r){
 let n=document.createElement('div');n.className='wave';n.style.cssText='left:'+x+'px;top:'+y+'px;width:'+r*2+'px';wild.node.append(n);setTimeout(()=>n.remove(),460)
@@ -1316,8 +1399,8 @@ let held=(k,v)=>+(keys.has(k)||keys.has(v)),x=a.dx+held('KeyD','ArrowRight')-hel
 effectTick(a,dt);a.time+=dt;a.cd-=dt;a.nova-=dt;a.hurt-=dt;a.hint-=dt
 if(x||y)a.awake=true
 let nextX=Math.max(16,Math.min(W-16,a.x+x/len*(155+Math.min(75,val(1)*1.7))*(a.slow>0?.58:1)*(run?.speed??1)*dt));let nextY=Math.max(23,Math.min(H-20,a.y+y/len*(155+Math.min(75,val(1)*1.7))*(a.slow>0?.58:1)*(run?.speed??1)*dt))
-slide(a,a,nextX,nextY);camera(a);spot($('walker'),a.x,a.y);$('walker').classList.toggle('moving',!!(x||y))
-if(x)$('walker').firstChild.style.scale=x<0?'-1 1':'1 1'
+a.oldX=a.x;a.oldY=a.y;slide(a,a,nextX,nextY);camera(a);spot($('walker'),a.x,a.y);$('walker').classList.toggle('moving',!!(x||y))
+stride(a)
 if(keys.has('Space')||a.held)cast(false);if(run&&raidStep(dt))return; if(!run)
 for(let m of a.mobs){
 if(m.dead){m.dead-=dt;if(m.dead>0)continue;m.dead=0;m.hp=enemyHealth();m.ail={};m.el.dataset.fx='';m.x=m.u*W;m.y=m.v*H;m.el.hidden=false;m.el.lastChild.style.width='100%'}
@@ -1326,7 +1409,7 @@ let vx=(chase?a.x:m.u*W+25*Math.sin(a.time+m.i))-m.x,vy=(chase?a.y:m.v*H+24*Math
 let f=Math.min(1,dt*(chase?44:19)*(m.ail?.[1]?.55:1)/Math.max(1,Math.hypot(vx,vy)))
 slide(a,m,m.x+vx*f,m.y+vy*f);spot(m.el,m.x,m.y)
 if(chase&&d<29&&a.hurt<=0&&clearShot(a,m.x,m.y,a)){a.hp-=Math.ceil(10*danger());a.slow=1.2;notice('Chilled · slowed');a.hurt=.95;$('walker').animate([{filter:'brightness(3) drop-shadow(0 0 9px red)'},{filter:'none'}],400)
-if(a.hp<=0){map();show('<small>Oakvale</small><h2>Back at camp</h2><p>Recovered with all your gear and gold. Hold Space to cast while moving.</p>'+choice('map()','Explore again'));return}}
+if(a.hp<=0){delete s.locations?.[s.realm];camps.delete(s.realm);map();show('<small>Oakvale</small><h2>Back at camp</h2><p>Recovered with all your gear and gold. Hold Space to cast while moving.</p>'+choice('map()','Explore again'));return}}
 }
 a.shots=a.shots.filter(p=>{
 let m=p.m,dx=m.x-p.x,dy=m.y-p.y,d=Math.hypot(dx,dy)
@@ -1407,6 +1490,7 @@ function belt(){
 return '<div id="belt"><button onclick="drink(0)" id="healpot"></button><button onclick="drink(1)" id="manapot"></button><span id="mp"></span>'+(s.h===3?'<button onclick="summons()" id="pets">Pets</button>':'')+'</div>'
 }
 function refreshBelt(a){
+meters(a)
 if(!$('belt'))return
 let pots=s.potions[s.h]
 for(let i=0;i<2;i++){
@@ -1660,7 +1744,7 @@ function sceneMount(a){
   }
  }
  a.mobs.forEach((m,i)=>{let [x,y]=[[920,735],[255,350],[1420,312],[422,916]][i];m.x=x;m.y=y;m.u=x/1600;m.v=y/1080;spot(m.el,x,y)})
- camera(a)
+ resumeTrail(a)
 }
 function camera(a){
  if(!a.objects)return
