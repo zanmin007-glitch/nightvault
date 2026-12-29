@@ -653,7 +653,19 @@ html,body{height:100%;overflow:hidden}
 
 #game #terrain #walker{width:64px;height:80px;background:url(asset-16.png) no-repeat;background-size:900% 1600%;image-rendering:pixelated;pointer-events:none}
 
-</style>
+
+ #panel .offer{display:flex;align-items:center;gap:10px;min-height:61px}
+ .offer .glyph{display:block;background:url(asset-13.png) var(--x) var(--y)/300% 200%;width:46px;height:46px;flex:none}
+ .offer b{color:#ffd78c;font-size:14px;margin-left:auto;white-space:nowrap}
+ #mazeGrid{display:grid;grid-template-columns:repeat(var(--cols),1fr);width:min(100%,55dvh);margin:10px auto;border:2px solid #a58051;background:#070e16}
+ #mazeGrid i{display:grid;place-items:center;aspect-ratio:1;min-width:0;font:700 min(3.3vw,2.15dvh) system-ui;color:#ffcd8e}
+ #mazeGrid .rock{background:linear-gradient(135deg,#354657,#1f2e3d);box-shadow:inset 0 1px #516577,inset 1px 0 #425467}
+ #mazeGrid .guard{color:#ff554f;background:#752431}
+ #mazeGrid .here{color:#81ffed;background:#236261}
+ #mazeGrid .seal{background:#483321;color:#ffde86}
+ #panel .mazePad{display:flex;gap:4px;justify-content:center}
+ #panel .mazePad button{flex:1;font-size:17px;min-width:0;padding:9px 0;background:#182638;border:1px solid #827054}
+ </style>
 <main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
 <header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
 <button id="pack"><svg viewBox="0 0 32 36"><path d="M11 7V3H21V7M5 15Q5 6 16 6T27 15V32H5ZM5 18H27M10 23H22V29H10ZM13 15H19V20H13Z"/></svg><span><b>Inventory</b><small id="count"></small></span></button><button id="money" onclick="townList()"></button></header>
@@ -695,7 +707,7 @@ const bounty=(i,elite=false)=>30+15*(elite?eliteLv:bossLv)[i]
 function save(){try{localStorage.nightvault1=JSON.stringify(s)}catch{stored=false}}
 const tier=i=>[0,1,3,4][i>>2], position=(i,n)=>'--pos:'+i%n*100/(n-1)+'% '+Math.floor(i/n)*100/(n-1)+'%',face=i=>'<i class="face" style="'+position(i%4,2)+'"></i>',icon=i=>'<i class="icon" style="'+position(i,4)+';--tone:'+color[tier(i)]+'"></i>'
 const category=k=>s.data[k]?.slot??item(k)%4
-const item=k=>s.data[k]?.i??route[k%16],power=(k,h=s.h)=>[3,7,11,16,24][rank(k)]+(s.data[k]?(s.data[k].upgrade||0)*3:Math.floor(k/16)*2)+(category(k)===h?4:0),title=k=>s.data[k]?(s.data[k].custom||label(rank(k),item(k)%4))+(s.data[k].upgrade?' +'+s.data[k].upgrade:''):loot[item(k)]+(k>=16?' +'+Math.floor(k/16):'')
+const item=k=>s.data[k]?.i??route[k%16],power=(k,h=s.h)=>[3,7,11,16,24][rank(k)]+(s.data[k]?(s.data[k].upgrade||0)*3+(s.data[k].temper||0):Math.floor(k/16)*2)+(category(k)===h?4:0),title=k=>s.data[k]?(s.data[k].custom||label(rank(k),item(k)%4))+(s.data[k].upgrade?' +'+s.data[k].upgrade:''):loot[item(k)]+(k>=16?' +'+Math.floor(k/16):'')
 function hud(){
 $('hero').innerHTML=face(s.h)+'<span><b>'+names[s.h]+'</b><small>'+heroes[s.h]+' · Lv '+level()+(free(s.h)?' +'+free(s.h):'')+'</small>'+xpBar()+'</span>'
 $('count').textContent=personal().length+' / '+capacity
@@ -810,7 +822,7 @@ if(busy||fight||run)return
 $('modal').close();w.hidden=true;controls(false);g.className='vault';won=false;ready();chestInfo();$('mapBtn').className='';$('vaultBtn').className='on'
 }
 function village(log=false){
-show('<small>'+(log?'Quest journal':'Oakvale village')+'</small><h2>'+(log?'Adventures':'Talk to the locals')+'</h2>'+people.map((v,i)=>'<button class="row" onclick="'+(log&&s.q[i]===1?'dungeon('+i+')':'talk('+i+')')+'">'+pic(i,true)+'<span><small>'+(log?v:jobs[i])+'</small>'+(log?quests[i]:v)+'<br><em style="font-size:14px;color:#ecc992">'+state(i)+'</em></span></button>').join('')+(log?questRows()+choice('puzzleRoom()','Local rune puzzle'):choice('shop(0)','Visit Bram’s shop')+choice('townList()','Travel to another town'))+'<p>Each Oakvale quest adds 4 power to every hero.</p>')
+show('<small>'+(log?'Quest journal':'Oakvale village')+'</small><h2>'+(log?'Adventures':'Talk to the locals')+'</h2>'+people.map((v,i)=>'<button class="row" onclick="'+(log&&s.q[i]===1?'dungeon('+i+')':'talk('+i+')')+'">'+pic(i,true)+'<span><small>'+(log?v:jobs[i])+'</small>'+(log?quests[i]:v)+'<br><em style="font-size:14px;color:#ecc992">'+state(i)+'</em></span></button>').join('')+(log?questRows()+choice('puzzleRoom()','Rune maze'):choice('shop(0)','Visit Bram’s shop')+choice('townList()','Travel to another town'))+'<p>Each Oakvale quest adds 4 power to every hero.</p>')
 }
 function journal(){village(true)}
 function choice(fn,t){return '<button class="choice" onclick="'+fn+'">'+t+'</button>'}
@@ -825,6 +837,7 @@ function dungeon(i){
 show(pic(i)+'<small>'+places[i]+' · Lv '+bossLv[i]+' ◆ '+['Ice tunnels','Bell tower','Dragon roost','Ancient grove'][i]+'</small><h2>'+beasts[i]+'</h2>'+preview(i)+(!available(i)?choice('journal()','Quest required · '+quests[i-1]):!s.q[i]?choice('talk('+i+')','Speak to '+people[i]+' first'):choice('start('+i+')','Fight · '+Math.round(bounty(i)*pay())+' XP · 1 key + '+Math.round(goldDrop[i]*pay())+' gold')+(s.q[i]===2?choice('talk('+i+')','Turn in quest'):''))+(s.wins[i]?choice('start('+i+',false,true)','Lv '+eliteLv[i]+' · '+elites[i]+' · Heavy −'+threat(i,true).smash+' · 1 key + '+Math.round(90*pay())+' gold'):'')+choice('start('+i+',true)','Hunt '+minorNames[i]+' · '+Math.round(24*pay())+' XP + '+Math.round(12*pay())+' gold')+choice('sheet()','Change hero'))
 }
 function nightArt(i){
+ if(i>=14)return '<i class="portrait warden" style="background:url(asset-17.png) '+(i-14)%3*50+'% '+Math.floor((i-14)/3)*100+'% / 300% 200%"></i>'
 let n=i-8
 return '<i class="portrait warden crown" style="--pos:'+n%3*50+'% '+Math.floor(n/3)*100+'%;filter:hue-rotate(105deg)"></i>'
 }
@@ -845,8 +858,8 @@ w.innerHTML='<div id="battle"><div id="enemy" class="'+(i>=4?'deep':elite?'elite
 let n=rift?rift.i:i-8
 if(n>=0){
 let body=$('body')
-body.style.background='url(asset-'+(rift&&n<6?9:11)+'.png) '+n%3*50+'% '+Math.floor(n%6/3)*100+'% / 300% 200%'
-if(!rift)body.style.filter='hue-rotate(105deg)'
+body.style.background='url(asset-'+(!rift&&i>=14?17:rift&&n<6?9:11)+'.png) '+n%3*50+'% '+Math.floor(n%6/3)*100+'% / 300% 200%'
+if(!rift&&i<14)body.style.filter='hue-rotate(105deg)'
 }
 $('enemy').insertAdjacentHTML('beforeend','<button id="sound" onclick="toggleMusic()">'+(s.mute?'Music off':'Music on')+'</button><div id="champ">'+fighter()+'</div><div id="companion">'+animal(3)+' Rune '+(s.h===3?s.familiar.map((n,i)=>n?animal(i):'').join(''):'')+'</div>');$('moves').insertAdjacentHTML('afterbegin',belt()+'<small id="combatfx"></small>');score();paint(minor?'Win to earn XP and gold.':'Dodge heavy hits. Spells hit through evasion.')
 }
@@ -895,7 +908,12 @@ $('body').animate([{transform:'none'},{transform:'translate('+side*14+'%,-5%) sc
 if(m===3)f.focus=true
 let loss=m===3?0:m===2?Math.ceil(damage()*.18):damage()
 if(f.burn){loss+=3;f.burn--}
-if(isHeavy(f)&&m<2)f.burn=2
+if(isHeavy(f)&&m<2){
+ f.burn=2
+ if(!f.rift&&i===17)f.dodge=Math.max(f.dodge,1)
+ if(!f.rift&&i===18)f.mp=Math.max(0,f.mp-15)
+ if(!f.rift&&i===19)f.enemy=Math.min(f.max,f.enemy+Math.ceil(f.max*.07))
+ }
 let regained=receive(f,loss,isHeavy(f))
 let report=regained?'Second Wind! +'+regained+' HP after '+loss+' damage.':msg+(m===3?'Evaded! Counter ready.':'You took '+loss+'.')
 if(regained)$('moves').animate([{background:'#256f59'},{background:'transparent'}],1200)
@@ -999,30 +1017,55 @@ $('prize').innerHTML='<small style="color:'+color[r]+'">'+rar[r]+' ◆ Party loo
 g.className='vault open win';say(['Four seals. Four names. Nobody walks away empty-handed.','Vex, leave the hinges. We’ve got what we came for.','Run! Don’t stop until we’re past the gate!','The vault knows every one of us.'][j%4])
 $('action').textContent='Done';$('next').textContent=stored?'Gear added to packs · '+s.keys+(s.keys===1?' key left':' keys left'):'Session only · Saving unavailable';lock(false)
 },3450)}
+const content={"mazes":[{"w":15,"h":11,"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,1,1,1,1,1,1,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,1,0,1,1,1,1,1,0,1,0,1,0,1,0,0,1,0,0,0,0,0,1,0,1,0,1,0,1,0,0,1,0,1,1,1,1,1,0,1,1,1,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,1,1,1,1,1,0,1,1,1,0,0,1,0,1,0,1,0,0,0,1,0,1,0,1,0,0,1,1,1,1,1,0,1,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"start":16,"exit":56,"seals":[142,148,20],"paths":[[143,144,129,114,113,112,111,110,125,140,125,110,111,112,113,114,129,144]]},{"w":17,"h":13,"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,1,1,1,1,1,1,1,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,1,1,1,0,1,1,1,1,1,1,1,0,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1,0,1,0,0,1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,1,0,1,1,1,1,1,1,1,0,1,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,1,1,1,1,1,1,1,1,0,1,1,1,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"start":18,"exit":32,"seals":[192,92,134],"paths":[[193,194,195,196,197,198,181,164,163,162,163,164,181,198,197,196,195,194],[93,94,111,128,127,126,125,124,123,122,123,124,125,126,127,128,111,94]]},{"w":19,"h":15,"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,0,1,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,1,0,1,0,1,0,1,0,1,1,1,1,1,0,1,1,1,0,0,1,0,1,0,1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,0,0,1,0,1,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,0,1,1,1,0,1,1,1,1,1,1,1,0,1,0,0,1,0,1,0,1,0,0,0,1,0,0,0,0,0,1,0,1,0,0,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"start":20,"exit":30,"seals":[62,146,36],"paths":[[81,100,99,98,79,60,41,22,23,24,23,22,41,60,79,98,99,100],[147,148,149,150,131,112,111,110,109,108,109,110,111,112,131,150,149,148],[35,34,53,72,73,74,93,112,111,110,111,112,93,74,73,72,53,34]]}],"spawns":[[[920,735],[255,350],[1420,312],[422,916],[530,314],[1030,297],[1099,566],[635,712],[1351,539],[447,454],[1161,874],[271,518]],[[920,735],[255,350],[1420,312],[422,916],[526,299],[1014,226],[1054,569],[647,744],[1389,583],[459,481],[1222,838],[259,597],[1027,915],[1252,301]],[[920,735],[255,350],[1420,312],[422,916],[573,297],[1024,260],[1074,550],[642,737],[1424,591],[452,486],[1179,880],[297,572],[1030,928],[1248,315],[518,174]]],"patrons":["Verdant Hart","Mantis Empress","Rime Tusk","Chromium Warden","Chromium Screecher","Chromium Seraph"],"arts":["Bramble quake","Scissor rush","Frostbreaker","Piston crush","Resonance","Crownfall"],"sectors":["Hollow Wood","Scarlet Hive","Tusk Fjord","Chrome Foundry","Echo Vault","Argent Sky"],"tiers":[3,7,12,19,29,42],"prefix":["Briar","Glacier","Cinder","Moon","Storm","Ivory","Umbral","Solar","Chromium","Iron"],"gear":[["Saber","Pike","Axe","Dirk","Longbow","Staff"],["Mail","Cuirass","Coat","Guard","Plate","Mantle"],["Signet","Band","Ring","Seal","Crest","Charm"],["Pendant","Chain","Amulet","Locket","Torc","Choker"],["Treads","Boots","Sabatons","Striders","Greaves","Steps"],["Leggings","Chausses","Legwraps","Cuisses","Breeches","Pants"]]}
 const towns=['Oakvale','Highwater','Sunreach'],sellers=[3,1,0],goods=[[[0,1,12],[1,0,25],[1,3,32]],[[2,2,48],[2,0,55],[3,1,85]],[[3,3,95],[4,0,145],[4,2,160],[4,1,155]]]
 goods.forEach((items,t)=>items.push([t+1,4,18+24*t],[t+1,5,20+24*t],[t+1,3,25+24*t]))
 function townList(){
 if(busy||fight)return
 show('<small>'+cash()+'</small><h2>Valley towns</h2>'+choice('apothecary()','Willow & Glass · Potions')+choice('worldShop(1)','Frostmere · Crystal Works')+choice('worldShop(2)','Cinderfall · Ash Market')+'<strong>'+names[s.h]+' · Level '+level()+'</strong>'+xpBar()+''+towns.map((t,i)=>'<button class="row" onclick="shop('+i+')">'+pic(sellers[i],true)+'<span><small>'+t+' · Lv '+shopLv[i]+(level()<shopLv[i]?' · Locked':' · Open')+'</small>'+['Bram’s Trading Post','Orin’s Curios','Mara’s Forge'][i]+'</span></button>').join('')+choice('village()','Talk to the locals in Oakvale')+choice('bossList()','Boss hunts'))
 }
-function shop(t,msg=''){
-let n=sellers[t],locked=level()<shopLv[t]
-show('<small>'+towns[t]+' · '+cash()+'</small>'+pic(n,true)+'<h2>'+people[n]+'’s shop</h2><p>'+(locked?'Reach level '+shopLv[t]+' to shop here. You can preview the gear below.':msg)+'</p><small>Buying for '+names[s.h]+' · Lv '+level()+'</small>'+goods[t].map(([r,j,cost],idx)=>'<button class="row" '+(locked?'disabled':'')+' onclick="buy('+t+','+idx+')">'+symbol(j,r)+'<span><small style="color:'+color[r]+'">'+rar[r]+' · '+cost+' gold</small>'+label(r,j)+'</span></button>').join('')+choice('townList()','Other towns'))
+function wares(t,lv=level()){
+ const base=[12,42,96,60,105][t]
+ return Array.from({length:5},(_,i)=>{
+  let j=i===0?0:1+(i+lv+t-2)%5
+  let r=Math.min(4,[0,1,2,2,3][t]+Number(i===0||i===4)+Math.floor((lv-1)/12))
+  let name=content.prefix[(lv-1+2*t+i)%10]+' '+content.gear[j][(Math.floor((lv-1)/10)+t+i+lv)%6]
+  let cost=base+8*i+2*(lv-1),effect=(t*2+lv-1)%7,id=[t,lv,i].join('/')
+  let stat=[3,7,11,16,24][r]+lv-1+(j===s.h?4:0)
+  return {id,name,r,j,cost,effect,stat,lv}
+ })
 }
-function buy(t,idx){
-if(level()<shopLv[t])return shop(t);let [r,j,cost]=goods[t][idx]
-if(s.gold<cost)return shop(t,'Earn '+(cost-s.gold)+' more gold by defeating monsters.')
-if(personal().length>=capacity)return shop(t,'Your pack is full.')
-if(personal().some(k=>rank(k)===r&&category(k)===j&&(s.data[k]?.upgrade||0)>=Math.floor(level()/5)))return shop(t,'You already own that item.')
-s.gold-=cost;let k=give(r,j,s.h);save();hud();shop(t,title(k)+(equipped(k)?' equipped by ':' bought for ')+names[s.h]+'.')
+function merchant(t,msg=''){
+ let lv=level(),locked=t<3&&lv<shopLv[t],n=t<3?sellers[t]:(t-3)*2+1
+ let title=t<3?people[n]+'’s shop':['Crystal Works','Ash Market'][t-3]
+ let rows=wares(t).map(({id,name,r,j,cost,effect,stat},i)=>{
+  let owned=personal().some(k=>s.data[k]?.offer===id)
+  return '<button class="row offer" '+(locked||owned?'disabled':'')+' onclick="buy('+t+','+i+')">'+glyph(j)+'<span><small style="color:'+color[r]+'">'+rar[r]+' · '+slots[j]+' · +'+stat+(j===0?' · '+fxNames[effect]:'')+'</small>'+name+'</span><b>'+(owned?'Owned':cost+' g')+'</b></button>'
+ }).join('')
+ show('<small>'+[...towns,...realms.slice(1)][t]+' · '+names[s.h]+' Lv '+lv+' · '+s.gold+' gold</small><h2>'+title+'</h2><p>'+(locked?'Opens at level '+shopLv[t]:msg)+'</p>'+rows+choice('apothecary()','Potions')+choice('townList()','Other shops'))
 }
+function shop(t,msg){merchant(t,msg)}
+function worldShop(n,msg){merchant(n+2,msg)}
+function regionalBuy(n,i){buy(n+2,i)}
+function buy(t,i){
+ let o=wares(t)[i]
+ if(!o||level()<shopLv[t]||personal().some(k=>s.data[k]?.offer===o.id))return merchant(t)
+ if(s.gold<o.cost)return merchant(t,'Need '+(o.cost-s.gold)+' more gold.')
+ if(personal().length>=capacity)return merchant(t,'Pack full.')
+ let k=give(o.r,o.j,s.h)
+ s.gold-=o.cost
+ Object.assign(s.data[k],{offer:o.id,custom:o.name,upgrade:0,temper:o.lv-1})
+ if(!o.j)s.mods[s.h][k]={type:o.effect,used:0}
+ save();hud();merchant(t,o.name+' added.')
+}
+
 const elites=['Moonfang','The Crimson Guard','Vorr the Deathless','Thorn King'],minorNames=['Icefang pup','Crypt sentry','Cinder drake','Briar spirit']
 const challengers=['Ironhide','The Tide Queen','Cinderheart','The Raven Emperor']
 const domains=['Briar Pass','Drowned Palace','Obsidian Pit','Eclipse Spire']
 const moves=['Frost bite','Grave cleave','Dragon fire','Root crush','Tusk charge','Tidal surge','Magma fist','Eclipse']
 const goldDrop=[30,45,65,35,48,68,96,130]
 const cycles=[[2,3],[3],[2,3],[2],[3,2],[2,2,3],[3,2,2],[2,3,2]]
-s.hunts=Array.from({length:10},(_,i)=>s.hunts?.[i]||0)
+s.hunts=Array.from({length:16},(_,i)=>s.hunts?.[i]||0)
 challengers.push('Gale Matron','The Mirror Duke','Salt Reaper','Ashwing','The Lantern Eater','Queen of Hours')
 domains.push('Stormglass','Silver Court','Brine Chapel','Last Caldera','Sunken Market','Clocktower')
 moves.push('Tempest dive','Mirror thrust','Brine hook','Scorching arc','Lights out','Midnight bell')
@@ -1030,15 +1073,17 @@ goldDrop.push(146,168,190,215,254,310)
 cycles.push([2,3,3],[3,2],[2,2,3],[3,2,2],[2,3],[2,2,2,3])
 s.eliteWins??=[0,0,0,0]
 bossLv.push(4,8,13,18,21,25,30,35,41,48)
-beasts.push(...challengers);places.push(...domains)
+challengers.push(...content.patrons);domains.push(...content.sectors);moves.push(...content.arts)
+ goldDrop.push(42,78,106,165,210,275);cycles.push([3,2,3],[2,3,2,2],[3,3,2],[2,2,3,2],[3,2,2,2],[2,2,2,3,2]);bossLv.push(...content.tiers)
+ beasts.push(...challengers);places.push(...domains)
 const cleared=()=>s.wins.reduce((a,b)=>a+b,0)+s.hunts.reduce((a,b)=>a+b,0)
 const kills=(i,elite=false)=>i>=4?s.hunts[i-4]:elite?s.eliteWins[i]:Math.max(0,s.wins[i]-s.eliteWins[i])
 function threat(i,elite=false){
 let lv=(elite?eliteLv:bossLv)[i],wins=kills(i,elite)
 let scaling=1+.035*Math.min(12,cleared())+.10*Math.min(wins,6)+.025*Math.log2(1+cleared())
-let max=Math.round((65+lv*14+(elite?30:0))*scaling*danger())
+let max=Math.round((65+lv*14+(elite?30:0))*scaling*danger()*(i>=17?1.35:i>=14?1.15:1))
 let hit=Math.round((11+lv*1.35)*Math.sqrt(scaling)*danger())
-return {lv,max,hit,smash:Math.ceil(hit*2.65),wins}
+return {lv,max,hit,smash:Math.ceil(hit*(i>=17?3:2.65)),wins}
 }
 function isHeavy(f){
 if(f.minor)return false
@@ -1057,10 +1102,10 @@ return heal
 }
 return 0
 }
-function huntOpen(i){return i===4?cleared()>0:s.hunts[i-5]>0}
+function huntOpen(i){return i===14?true:i===4?cleared()>0:s.hunts[i-5]>0}
 function preview(i,elite=false){
 let t=threat(i,elite)
-return '<div class="threat"><strong>'+t.max+' HP · '+t.hit+' damage</strong><br>'+moves[i]+' · '+t.smash+' heavy damage</div>'
+return '<div class="threat"><strong>'+t.max+' HP · '+t.hit+' damage</strong><br>'+moves[i]+' · '+t.smash+' heavy damage'+(i>=17?'<br>'+['Locks dodge for one turn','Drains 15 MP','Restores 7% boss HP'][i-17]+' unless guarded or dodged.':'')+'</div>'
 }
 function lair(i){
 let j=i-4
@@ -1074,7 +1119,7 @@ let row=i=>{
 let locked=i>=4&&!huntOpen(i),t=threat(i)
 return '<button class="row hunt" onclick="'+(i>=4?'lair':'dungeon')+'('+i+')">'+pic(i)+'<span><small>Lv '+t.lv+' · '+places[i]+'</small>'+beasts[i]+'<em>'+(locked?'Defeat '+(i===4?'a valley boss':beasts[i-1])+' first':moves[i]+' · '+t.smash+' heavy damage')+'</em></span></button>'
 }
-show('<small>'+cleared()+' victories · '+cash()+'</small><h2>Boss hunts</h2>'+choice('rifts()','Black Rifts · 12 guardians')+'<p></p><small>Beyond the valley</small>'+[4,5,6,7,8,9,10,11,12,13].map(row).join('')+'<small>Valley bosses · win to unlock elites</small>'+[0,3,1,2].map(row).join(''))
+show('<small>'+cleared()+' victories · '+cash()+'</small><h2>Boss hunts</h2>'+choice('rifts()','Black Rifts · 12 guardians')+'<p></p><small>Road to Chromium</small>'+[14,15,16,17,18,19].map(row).join('')+'<small>Beyond the valley</small>'+[4,5,6,7,8,9,10,11,12,13].map(row).join('')+'<small>Valley bosses · win to unlock elites</small>'+[0,3,1,2].map(row).join(''))
 $('modal').scrollTop=0
 }
 function victory(f){
@@ -1084,7 +1129,7 @@ busy=false;s.gold+=coins;let reward=gain(Math.round(pay()*(f.minor?24:bounty(i,f
 if(!f.minor){
 s.medals[s.h]++;reward+=' · +1 stat point';s.keys++
 if(i>=4){
-if(!s.hunts[i-4]&&i<13)unlocked=beasts[i+1]
+if(!s.hunts[i-4]&&(i<13||i>=14&&i<19))unlocked=beasts[i+1]
 s.hunts[i-4]++
 }else{
 if(!cleared())unlocked=beasts[4]
@@ -1107,7 +1152,7 @@ let run=null
 function gate(i){return i===0||s.riftWins[i-1]>0}
 function rifts(page=s.riftWins[5]>0?1:0){
 if(fight||busy||run)return
-show('<small>Beyond the valley</small><h2>The Black Rifts</h2><p></p>'+choice('rifts('+(1-page)+')',page?'View levels 1–18':'View levels 23–50')+wardens.map((v,i)=>Math.floor(i/6)!==page?'':'<button class="row hunt" onclick="brief('+i+')">'+seal(i)+'<span><small>Lv '+depths[i]+' · '+(gate(i)?'Tier '+(1+s.riftWins[i]):'Locked')+'</small>'+v+'<em>'+curses[i]+'</em></span></button>').join(''))
+show('<small>Beyond the valley</small><h2>The Black Rifts</h2>'+choice('bossList()','Boss hunts · Road to Chromium')+choice('rifts('+(1-page)+')',page?'View levels 1–18':'View levels 23–50')+wardens.map((v,i)=>Math.floor(i/6)!==page?'':'<button class="row hunt" onclick="brief('+i+')">'+seal(i)+'<span><small>Lv '+depths[i]+' · '+(gate(i)?'Tier '+(1+s.riftWins[i]):'Locked')+'</small>'+v+'<em>'+curses[i]+'</em></span></button>').join(''))
 $('modal').scrollTop=0
 }
 function brief(i){
@@ -1342,7 +1387,7 @@ w.insertAdjacentHTML('beforeend','<div id="terrain"><div id="walker"><svg viewBo
 let node=$('terrain'),W=node.clientWidth,H=node.clientHeight
 wild={node,W,H,x:W*.46,y:H*.71,hp:100,dx:0,dy:0,held:false,cd:0,nova:0,hurt:0,hint:3,time:0,mobs:[],shots:[],hue,awake:false}
 w.style.setProperty('--magic',hue)
-for(let [i,x,y] of [[0,.59,.5],[1,.15,.15],[2,.89,.32],[3,.21,.87]]){
+for(let [i,x,y] of content.spawns[s.realm].map(([x,y],i)=>[i,x/1600,y/1080])){
 let el=document.createElement('div');el.className='roamer';el.innerHTML=bat(i)+'<div></div>';node.append(el)
 wild.mobs.push({el,x:x*W,y:y*H,u:x,v:y,hp:enemyHealth(),i,dead:0})
 }
@@ -1404,9 +1449,9 @@ stride(a)
 if(keys.has('Space')||a.held)cast(false);if(run&&raidStep(dt))return; if(!run)
 for(let m of a.mobs){
 if(m.dead){m.dead-=dt;if(m.dead>0)continue;m.dead=0;m.hp=enemyHealth();m.ail={};m.el.dataset.fx='';m.x=m.u*W;m.y=m.v*H;m.el.hidden=false;m.el.lastChild.style.width='100%'}
-let d=Math.hypot(a.x-m.x,a.y-m.y),chase=a.awake&&d<130
-let vx=(chase?a.x:m.u*W+25*Math.sin(a.time+m.i))-m.x,vy=(chase?a.y:m.v*H+24*Math.cos(a.time*.8+m.i))-m.y
-let f=Math.min(1,dt*(chase?44:19)*(m.ail?.[1]?.55:1)/Math.max(1,Math.hypot(vx,vy)))
+let d=Math.hypot(a.x-m.x,a.y-m.y),chase=a.awake&&d<185+25*s.mode+12*s.realm
+let vx=(chase?a.x:m.u*W+(50+m.i%4*14)*Math.sin(a.time*.72+m.i))-m.x,vy=(chase?a.y:m.v*H+61*Math.cos(a.time*.62+m.i))-m.y
+let f=Math.min(1,dt*(chase?70+12*s.mode+7*s.realm:40)*(m.ail?.[1]?.55:1)/Math.max(1,Math.hypot(vx,vy)))
 slide(a,m,m.x+vx*f,m.y+vy*f);spot(m.el,m.x,m.y)
 if(chase&&d<29&&a.hurt<=0&&clearShot(a,m.x,m.y,a)){a.hp-=Math.ceil(10*danger());a.slow=1.2;notice('Chilled · slowed');a.hurt=.95;$('walker').animate([{filter:'brightness(3) drop-shadow(0 0 9px red)'},{filter:'none'}],400)
 if(a.hp<=0){delete s.locations?.[s.realm];camps.delete(s.realm);map();show('<small>Oakvale</small><h2>Back at camp</h2><p>Recovered with all your gear and gold. Hold Space to cast while moving.</p>'+choice('map()','Explore again'));return}}
@@ -1529,15 +1574,15 @@ save();travel(questWorld(i))
 function questRows(){return '<small>Portal quests</small>'+missions.map((m,i)=>'<button class="row" onclick="localQuest('+i+')">'+npcPic(i)+'<span><small>'+realms[questWorld(i)]+' · '+npcs[i]+'</small>'+m+' · '+(s.jobs[i]===99?'Done':s.jobs[i]<0?'New':s.jobs[i]+'/'+need(i))+'</span></button>').join('')}
 let puzzle=[]
 const symbols=['☀','☾','✦'],orders=[[2,0,1],[1,2,0],[2,1,0]]
-function puzzleRoom(reset=true,msg=''){
+function stoneRoom(reset=true,msg=''){
 if(reset)puzzle=[]
 let i=s.realm,order=orders[i]
-show('<small>'+realms[i]+' · Rune gate</small><h2>The three seals</h2><p>Strike the stones from the fewest marks to the most.</p><div class="stones">'+symbols.map((v,j)=>'<button onclick="rune('+j+')">'+v+'<small>'+'◆'.repeat(order.indexOf(j)+1)+'</small></button>').join('')+'</div><p>'+puzzle.map(j=>symbols[j]).join('  ')+'</p><p>'+(msg||(s.solved[i]?'Solved · Practice the sequence':'Reward · 1 key + 40 gold'))+'</p>')
+show('<small>'+realms[i]+' · Rune gate</small><h2>The three seals</h2><p>'+['Fewest marks first.','Most marks first.','Middle, fewest, then most.'][i]+'</p><div class="stones">'+symbols.map((v,j)=>'<button onclick="rune('+j+')">'+v+'<small>'+'◆'.repeat([[1,2,3],[3,2,1],[2,1,3]][i][order.indexOf(j)])+'</small></button>').join('')+'</div><p>'+puzzle.map(j=>symbols[j]).join('  ')+'</p><p>'+(msg||(s.solved[i]?'Solved · Practice the sequence':'Reward · 1 key + 40 gold'))+'</p>')
 }
 function rune(j){
 let i=s.realm
-if(orders[i][puzzle.length]!==j)return puzzleRoom(true,'The stones reset. Try again.')
-puzzle.push(j);if(puzzle.length<3)return puzzleRoom(false)
+if(orders[i][puzzle.length]!==j)return stoneRoom(true,'The stones reset. Try again.')
+puzzle.push(j);if(puzzle.length<3)return stoneRoom(false)
 let first=!s.solved[i]
 if(first){s.gold+=40;s.keys++;s.solved[i]=true;if(i&&s.jobs[i*2-1]===0)s.jobs[i*2-1]=1;save();hud()}
 show('<h2>Seal restored</h2><p>'+(first?'You found a key and 40 gold.':'The stones ring in harmony.')+'</p>'+choice('map()','Return to the map'))
@@ -1550,7 +1595,7 @@ function changeMode(i){s.mode=i;save();map();atlas()}
 function atlas(){
 if(fight||run||busy)return
 if(w.hidden)map()
-show('<small>World atlas · '+modes[s.mode]+'</small><h2>'+realms[s.realm]+'</h2><canvas id="atlas" width="400" height="240"></canvas><div class="legend">● You · <em>● Enemy</em> · ▲ Trap</div><div class="portals">'+realms.map((v,i)=>'<button class="gate g'+i+'" onclick="travel('+i+')">'+v+'<small>'+(s.realm===i?'Here':'Portal')+'</small></button>').join('')+'</div><small>Difficulty</small><div class="portals">'+modes.map((v,i)=>'<button class="'+(i===s.mode?'chosen':'')+'" onclick="changeMode('+i+')">'+v+'</button>').join('')+'</div><p>Enemy health and damage ×'+danger()+' · Combat XP and gold ×'+pay()+'</p><p></p>'+choice('closeTools()','Resume'))
+show('<small>World atlas · '+modes[s.mode]+'</small><h2>'+realms[s.realm]+'</h2><canvas id="atlas" width="400" height="240"></canvas><div class="legend">● You · <em>● Enemy</em> · ▲ Trap</div><div class="portals">'+realms.map((v,i)=>'<button class="gate g'+i+'" onclick="travel('+i+')">'+v+'<small>'+(s.realm===i?'Here':'Portal')+'</small></button>').join('')+'</div><small>Difficulty</small><div class="portals">'+modes.map((v,i)=>'<button class="'+(i===s.mode?'chosen':'')+'" onclick="changeMode('+i+')">'+v+'</button>').join('')+'</div><p>Enemy health and damage ×'+danger()+' · Combat XP and gold ×'+pay()+'</p>'+choice('puzzleRoom()','Rune maze')+choice('bossList()','Boss hunts')+'<p></p>'+choice('closeTools()','Resume'))
 drawAtlas($('atlas'),true)
 }
 function drawAtlas(canvas,large=false){
@@ -1578,19 +1623,40 @@ w.innerHTML=pins.map(([x,y,art,name,fn])=>'<button class="pin" style="left:'+x+'
 }
 w.insertAdjacentHTML('beforeend','<div id="routes"><button id="help" aria-label="Tutorial" onclick="guide()">?</button><button onclick="atlas()">'+realms[n]+' · '+modes[s.mode]+'</button>'+realms.map((v,i)=>i===n?'':'<button class="gate g'+i+'" onclick="travel('+i+')">◈ '+v+'</button>').join('')+'</div><button id="mini" aria-label="Open world atlas" onclick="atlas()"><canvas width="100" height="60" id="radar"></canvas></button>')
 }
-const specials=[['Glacier Needle','Rimeguard','Mirror Charm','Glacier Codex'],['Cinder Fang','Scoria Mail','Ember Chain','Ashen Grimoire']]
-function worldShop(n,msg=''){
-let j=(n-1)*2+1
-show(npcPic(j)+'<small>'+realms[n]+' · '+cash()+'</small><h2>'+['','Crystal Works','Ash Market'][n]+'</h2><p>'+(msg||'')+'</p>'+specials[n-1].map((v,k)=>'<button class="row" onclick="regionalBuy('+n+','+k+')">'+icon(art(n+2,k))+'<span><small>'+slots[k]+' · '+(60*n+k*10)+' gold</small>'+v+'</span></button>').join('')+choice('apothecary()','Potion counter')+choice('townList()','Other shops'))
+let maze
+function puzzleRoom(){
+ let m=content.mazes[s.realm]
+ maze={...m,pos:m.start,turn:0,lit:0,ward:false,checkpoint:m.start}
+ paintMaze()
 }
-function regionalBuy(n,j){
-let cost=n*60+j*10,name=specials[n-1][j]
-if(personal().some(k=>s.data[k]?.custom===name))return worldShop(n,'Already in this pack.')
-if(s.gold<cost||personal().length>=capacity)return worldShop(n,'Check your gold and pack space.')
-s.gold-=cost;let k=give(n+2,j,s.h);s.data[k].custom=name
-if(j===0)s.mods[s.h][k]={type:n===1?5:6,used:0}
-save();hud();worldShop(n,name+' added.')
+function guardTiles(m,t){return m.paths.map(p=>p[t%p.length])}
+function paintMaze(msg=''){
+ let m=maze,guards=guardTiles(m,m.turn),next=guardTiles(m,m.turn+1)
+ let cells=m.grid.map((v,j)=>{
+ let n=m.seals.indexOf(j),sym=j===m.pos?'◆':guards.includes(j)?'✹':j===m.exit?'Ω':n>=0?n<m.lit?'✓':n+1:next.includes(j)?'·':''
+ return '<i class="'+(!v?'rock':j===m.pos?'here':guards.includes(j)?'guard':n>=0||j===m.exit?'seal':'')+'">'+sym+'</i>'
+ }).join('')
+ let body='<div id="mazeGrid" style="--cols:'+m.w+'">'+cells+'</div><div class="mazePad">'+[-1,-m.w,0,m.w,1].map((d,j)=>'<button onclick="mazeStep('+d+')">'+['←','↑','Ward','↓','→'][j]+'</button>').join('')+'</div><p>'+(msg||(m.ward?'Shield ready':m.lit===3?'Find Ω':'Light '+(m.lit+1)+' next'))+'</p>'
+ if($('mazePlay'))$('mazePlay').innerHTML=body
+ else show('<small>'+realms[s.realm]+' · Rune gate</small><h2>'+['Root Maze','Frozen Halls','Chrome Labyrinth'][s.realm]+'</h2><p>◆ Touch 1 → 2 → 3, then Ω. Ward blocks ✹ for one step.</p><section id="mazePlay">'+body+'</section>')
 }
+function mazeStep(d){
+ let m=maze,q=m.pos+d
+ if(!m.grid[q])return
+ let now=guardTiles(m,m.turn),next=guardTiles(m,++m.turn)
+ if(!d){m.ward=true;return paintMaze()}
+ if(!m.ward&&(now.includes(q)||next.includes(q))){m.pos=m.checkpoint;return paintMaze('Caught! Back to the last seal.')}
+ m.ward=false;m.pos=q
+ if(q===m.seals[m.lit]){m.lit++;m.checkpoint=q}
+ if(q===m.exit&&m.lit===3)return stoneRoom()
+ paintMaze()
+}
+document.addEventListener('keydown',e=>{
+ if(!$('modal').open||!$('mazePlay'))return
+ let d=({KeyW:-maze.w,ArrowUp:-maze.w,KeyA:-1,ArrowLeft:-1,KeyS:maze.w,ArrowDown:maze.w,KeyD:1,ArrowRight:1,Space:0})[e.code]
+ if(d!=null){e.preventDefault();e.stopImmediatePropagation();mazeStep(d)}
+},true)
+
 function setupField(){
 let a=wild
 a.life=a.hp=lifeMax();a.mp=mpMax();a.tick=0;a.pulse=0;a.mapTimer=0;a.traps=[];a.buddy={x:a.x-27,y:a.y+15}
@@ -1743,7 +1809,7 @@ function sceneMount(a){
    let pin=pins[index.indexOf(j)];root.append(pin);pin.style.left=x/16+'%';pin.style.setProperty('--y',y/1080);pin.style.setProperty('--width',size*.74+'px')
   }
  }
- a.mobs.forEach((m,i)=>{let [x,y]=[[920,735],[255,350],[1420,312],[422,916]][i];m.x=x;m.y=y;m.u=x/1600;m.v=y/1080;spot(m.el,x,y)})
+ a.mobs.forEach((m,i)=>{let [x,y]=content.spawns[z][i];m.x=x;m.y=y;m.u=x/1600;m.v=y/1080;spot(m.el,x,y)})
  resumeTrail(a)
 }
 function camera(a){
