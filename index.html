@@ -715,7 +715,12 @@ html,body{height:100%;overflow:hidden}
 #enemy .burst.swordSweep{color:#fff!important;text-shadow:0 0 6px #ceffff,0 0 15px cyan,0 0 28px #228cbe}
 #game #enemy #body{clip-path:inset(1.8%)}
 
-</style>
+#game #grapple{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));right:16px;z-index:34;color:#acfaff;border:1px solid #52dfe6;border-radius:24px;background:#091b28ed;font: bold 14px Georgia;min-width:108px;height:44px;touch-action:manipulation}
+ #game[data-menu] #grapple{bottom:160px}
+ #game #grapple:disabled{color:#91b3c0;border-color:#457080}
+ .tether{position:absolute;height:3px;background:#efffff;box-shadow:0 0 6px 2px cyan;transform-origin:left;pointer-events:none;z-index:2200}
+ .tether:after{content:"";position:absolute;right:-5px;top:-6px;width:11px;height:11px;border:2px solid cyan;border-left-color:transparent;transform:rotate(45deg)}
+ </style>
 <main id="game"><div id="scene"><div id="inside"></div></div><div id="shine"></div><canvas id="fx"></canvas>
 <header><button id="hero"></button><h1><svg viewBox="0 0 32 36"><path d="M16 1 30 18 16 35 2 18Z M16 7 22 18 16 29 10 18Z M1 9 16 18 31 9"/></svg>Nightvault</h1>
 <button id="pack"><svg viewBox="0 0 32 36"><path d="M11 7V3H21V7M5 15Q5 6 16 6T27 15V32H5ZM5 18H27M10 23H22V29H10ZM13 15H19V20H13Z"/></svg><span><b>Inventory</b><small id="count"></small></span></button><button id="money" onclick="townList()"></button></header>
@@ -724,7 +729,7 @@ html,body{height:100%;overflow:hidden}
 <footer><small id="speaker"></small><div id="quote" aria-live="polite"></div><button class="primary" id="action">Open chest</button><div id="next"></div></footer><div id="world"></div><nav><button id="mapBtn" onclick="atlas()"><svg viewBox="0 0 32 32"><path d="M3 6 12 3 21 6 30 3V26L21 30 12 27 3 30ZM12 3V27M21 6V30"/></svg>Map</button><button onclick="rifts()" class="riftBtn"><svg viewBox="0 0 32 32"><path d="M16 2 28 15 16 30 4 15Z M14 7 19 14 12 18 17 25"/></svg>Rifts</button><button id="questBtn" onclick="journal()"><svg viewBox="0 0 32 32"><path d="M6 3H27V29H6Q2 29 4 24V6ZM5 24H27M10 10H22M10 15H20"/></svg>Quests</button><button id="vaultBtn" onclick="treasury()"><svg viewBox="0 0 32 32"><path d="M3 14Q3 5 10 5H22Q29 5 29 14V28H3ZM3 15H29M13 13H19V20H13ZM8 5V28M24 5V28"/></svg>Vault</button><button id="sheetBtn" onclick="sheet()"><svg viewBox="0 0 32 32"><path d="M16 3 28 8V16Q28 24 16 30Q4 24 4 16V8ZM16 9V24M10 15H22"/></svg>Heroes</button><button onclick="townList()"><svg viewBox="0 0 32 32"><path d="M3 14 7 4H25L29 14ZM6 14V28H26V14M12 28V19H20V28M11 14 13 4M21 14 19 4"/></svg>Towns</button><button onclick="bossList()"><svg viewBox="0 0 32 32"><path d="M4 5 12 10 16 4 20 10 28 5 26 21 16 29 6 21Z M8 14 14 18 10 19Z M24 14 18 18 22 19Z M16 21V26"/></svg>Bosses</button></nav></main>
 <dialog id="modal"><button id="close" aria-label="Close">×</button><div id="panel"></div></dialog>
 <script>
-const $=id=>document.getElementById(id), heroes=['Elf','Rogue','Hunter','Summoner','Cyborg'], names=['Elowen','Vex','Kellan','Nyra','Mark 2'], stats=[[6,10,8],[8,11,5],[11,8,5],[5,7,12],[12,10,6]], traits=['Reads the oldest seals.','Hears the pins turn inside a lock.','Tracks the beast behind the walls.','Knows the names of restless spirits.','Laser Katana cuts steel. First hit per enemy deals double damage.']
+const $=id=>document.getElementById(id), heroes=['Elf','Rogue','Hunter','Summoner','Cyborg'], names=['Elowen','Vex','Kellan','Nyra','Mark 2'], stats=[[6,10,8],[8,11,5],[11,8,5],[5,7,12],[12,10,6]], traits=['Reads the oldest seals.','Hears the pins turn inside a lock.','Tracks the beast behind the walls.','Knows the names of restless spirits.','Laser Katana cuts steel. First hit per enemy deals double damage. 15% auto-dodge. F pulls and stuns a minion.']
 const loot=['Watchman’s Steel','Wayfarer Hide','The Copper Oath','Heartfire Tonic','Frostbite','Guard of the Tide','The Drowned Star','Atlas of Lost Doors','Sunbreaker','The Griffin Plate','Crown of Ash','Last Ember','Reaper of Hours','Mantle of Dusk','The Wyrm’s Eye','Soul of the Vault'], rar=['Common','Rare','Epic','Legendary','Mythic'],color=['#e4ded0','#77caff','#fb97d3','#ffbf4f','#d194ff'], slots=['Weapon','Armor','Accessory','Necklace','Boots','Pants'], route=[4,1,2,7,0,5,8,3,6,10,9,12,11,13,14,15]
 const lines=['Run! Don’t stop. The ice won’t hold them long.','Something just scratched my name into the leather.','This ring was on my finger when I died.','There’s a door on this map that wasn’t here a moment ago.','I’m gonna kill you! …Wait. Why is my sword talking?','Three knocks from inside an empty helm. I knocked back.','Down! This axe is about to split the sunrise.','One sip and I can hear two hearts beating.','The star points down. We’re standing on the sky.','Every king who wore this is whispering the same word.','Hold still. There’s a living bird beneath the gold.','The clock stopped. Keep moving while we still can!','A single feather. Enough to bring the sun back.','Put it on. Even our shadows need to hide.','Don’t blink. That thing just recognized us.','The vault is breathing. We’ve been inside a dragon all along.']
 let s={h:0,n:0,bag:[],gear:[{},{},{},{}]},busy=false,won=false,stored=true
@@ -986,7 +991,7 @@ let t=threat(i,elite),lv=minor?1:t.lv,max=minor?Math.round(44*danger()):t.max,li
 if(rift){
 lv=rift.lv;life=wild.life
 max=Math.ceil((83+lv*12)*rift.scale*danger())
-let hit=Math.ceil((10+lv*1.19)*danger()*rift.armor*rift.scale)
+let hit=Math.ceil(1.25*(10+lv*1.19)*danger()*rift.armor*rift.scale)
 t={lv,max,hit,smash:Math.ceil(2.55*hit)}
 }
 fight={rift,dodge:0,focus:false,i,lv,t,mp:mpMax(),saved:false,elite,minor,max,life,hp:life,enemy:max,turn:1,cd:0,atk:Math.round(10+strength()*.28+val(0)*.75+val(1)*.3)}
@@ -1002,7 +1007,7 @@ if(!rift&&i<14)body.style.filter='hue-rotate(105deg)'
 $('enemy').insertAdjacentHTML('beforeend','<button id="sound" onclick="toggleMusic()">'+(s.mute?'Music off':'Music on')+'</button><div id="champ">'+fighter()+'</div><div id="companion">'+animal(3)+' Rune '+(s.h===3?s.familiar.map((n,i)=>n?animal(i):'').join(''):'')+'</div>');$('moves').insertAdjacentHTML('afterbegin',belt()+'<small id="combatfx"></small>');stage();score();paint(minor?'Win to earn XP and gold.':'Dodge heavy hits. Spells hit through evasion.')
 }
 function evading(f){return !f.minor&&!isHeavy(f)&&!f.focus&&(f.turn+(f.rift?.i??f.i))%3!==0}
-function damage(){return Math.ceil((fight.minor?8*danger():isHeavy(fight)?fight.t.smash:fight.t.hit)*(fight.ail?.[1]?.75:1))}
+function damage(){return Math.ceil((fight.minor?10.4*danger():isHeavy(fight)?fight.t.smash:fight.t.hit)*(fight.ail?.[1]?.75:1))}
 function paint(msg){
 let f=fight
 $('red').style.width=f.enemy/f.max*100+'%';$('green').style.width=f.hp/f.life*100+'%'
@@ -1049,15 +1054,17 @@ $('body').className=(f.minor?'minor ':'')+'beast lunge'
 retaliate()
 if(m===3)f.focus=true
 let loss=m===3?0:m===2?Math.ceil(damage()*.18):damage()
-if(f.burn){loss+=3;f.burn--}
-if(isHeavy(f)&&m<2){
+let slip=m!==3&&autoSlip()
+ if(slip){loss=0;$('champ').animate([{marginLeft:0},{marginLeft:'-9%',filter:'brightness(2)'},{marginLeft:0}],500)}
+ if(f.burn){loss+=3;f.burn--}
+if(!slip&&isHeavy(f)&&m<2){
  f.burn=2
  if(!f.rift&&i===17)f.dodge=Math.max(f.dodge,1)
  if(!f.rift&&i===18)f.mp=Math.max(0,f.mp-15)
  if(!f.rift&&i===19)f.enemy=Math.min(f.max,f.enemy+Math.ceil(f.max*.07))
  }
-let regained=receive(f,loss,isHeavy(f))
-let report=regained?'Second Wind! +'+regained+' HP after '+loss+' damage.':msg+(m===3?'Evaded! Counter ready.':'You took '+loss+'.')
+let regained=receive(f,loss,!slip&&isHeavy(f))
+let report=regained?'Second Wind! +'+regained+' HP after '+loss+' damage.':msg+(slip?'Auto-dodge!'+(loss?' Burn −'+loss:''):m===3?'Evaded! Counter ready.':'You took '+loss+'.')
 if(regained)$('moves').animate([{background:'#256f59'},{background:'transparent'}],1200)
 f.turn++;paint(report)
 setTimeout(()=>{busy=false
@@ -1224,7 +1231,7 @@ function threat(i,elite=false){
 let lv=(elite?eliteLv:bossLv)[i],wins=kills(i,elite)
 let scaling=1+.035*Math.min(12,cleared())+.10*Math.min(wins,6)+.025*Math.log2(1+cleared())
 let max=Math.round((65+lv*14+(elite?30:0))*scaling*danger()*(i>=17?1.35:i>=14?1.15:1))
-let hit=Math.round((11+lv*1.35)*Math.sqrt(scaling)*danger())
+let hit=Math.round(1.25*(11+lv*1.35)*Math.sqrt(scaling)*danger())
 return {lv,max,hit,smash:Math.ceil(hit*(i>=17?3:2.65)),wins}
 }
 function isHeavy(f){
@@ -1402,9 +1409,10 @@ if(i===5)markZone(a.W*(.5+.4*Math.cos(t)),a.H*(.5+.4*Math.sin(t*1.6)),b*.93,1+.1
 function raidHit(amount,heavy){
 let a=wild
 if(heavy?a.blast>0:a.hurt>0)return
+if(!heavy&&autoSlip()){a.hurt=.85;slipFX(a);return}
 if(heavy)a.blast=.55
 a.hurt=.85
-if(heavy)a.slow=1.4;let loss=Math.ceil(amount*danger()*run.armor*Math.sqrt(run.scale)),heal=receive(a,loss,heavy)
+if(heavy)a.slow=1.4;let loss=Math.ceil(amount*(heavy?1.25:1.3)*danger()*run.armor*Math.sqrt(run.scale)),heal=receive(a,loss,heavy)
 notice(heal?'Second Wind +'+heal+' HP':'−'+loss+' HP')
 $('walker').animate([{filter:'brightness(3) drop-shadow(0 0 12px red)'},{filter:'none'}],350)
 }
@@ -1434,7 +1442,7 @@ if(Math.hypot(z.x-a.x,z.y-a.y)<z.rad+5)raidHit(r.wave===3?46+r.lv*3:19+r.lv,true
 return false
 })
 for(let m of a.mobs){
-if(m.dead)continue
+if(m.dead||m.stun>0)continue
 let dx=a.x-m.x,dy=a.y-m.y,d=Math.max(1,Math.hypot(dx,dy)),speed=((m.big?34:43)+r.lv*1.3)*(m.ail?.[1]?.55:1)
 m.x+=dx/d*speed*dt;m.y+=dy/d*speed*dt
 spot(m.el,m.x,m.y)
@@ -1520,9 +1528,9 @@ window.addEventListener('blur',resetInput)
 document.addEventListener('visibilitychange',resetInput)
 const field=()=>!run?.rest&&wild&&!fight&&!busy&&!w.hidden&&!$('modal').open&&!document.hidden&&wild.node.isConnected
 window.addEventListener('keydown',e=>{
-if(!field()||!['KeyW','KeyS','KeyA','KeyD','Space','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))return
+if(!field()||!['KeyW','KeyS','KeyA','KeyD','Space','KeyF','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))return
 e.preventDefault();keys.add(e.code)
-if(!e.repeat&&e.code==='KeyQ')cast(true)
+if(!e.repeat&&e.code==='KeyF')grapple();if(!e.repeat&&e.code==='KeyQ')cast(true)
 if(!e.repeat&&e.code==='KeyE')interact()
 },true)
 window.addEventListener('keyup',e=>keys.delete(e.code))
@@ -1549,7 +1557,9 @@ for(let [i,x,y] of content.spawns[s.realm].map(([x,y],i)=>[i,x/1600,y/1080])){
 let el=document.createElement('div');el.className='roamer';el.innerHTML=bat(i)+'<div></div>';node.append(el)
 wild.mobs.push({el,x:x*W,y:y*H,u:x,v:y,hp:enemyHealth(),i,dead:0})
 }
-setupField();if(!g.classList.contains('raid'))sceneMount(wild);let stick=$('stick'),finger
+setupField()
+ if(s.h===4)w.insertAdjacentHTML('beforeend','<button id="grapple" onclick="grapple()" aria-label="Grapple minion">Grapple · F</button>')
+ if(!g.classList.contains('raid'))sceneMount(wild);let stick=$('stick'),finger
 function drag(e){
 if(e.pointerId!==finger)return
 let b=stick.getBoundingClientRect(),x=e.clientX-b.x-b.width/2,y=e.clientY-b.y-b.height/2,d=Math.max(22,Math.hypot(x,y))
@@ -1575,6 +1585,43 @@ flash(m.x,m.y,36);m.dead=10;m.el.hidden=true;let j=(s.realm-1)*2
 if(s.realm&&s.jobs[j]>=0&&s.jobs[j]<need(j))s.jobs[j]++
 let cashGain=Math.round((12+s.realm*5)*pay());s.gold+=cashGain;let earned=gain(Math.round((18+6*s.realm)*pay()));save();hud();notice('+'+cashGain+' gold · '+earned);wild.hp=Math.min(wild.life,wild.hp+12)
 }}
+function autoSlip(){return s.h===4&&Math.random()<.15}
+function slipFX(a){
+ cutFx(a,a.x,a.y,'DODGE')
+ $('walker').animate([{marginLeft:0},{marginLeft:'-22px',filter:'brightness(2)'},{marginLeft:0}],330)
+}
+function grapple(){
+ if(!field()||s.h!==4||wild.hookCD>0)return
+ let a=wild,d=m=>Math.hypot(m.x-a.x,m.y-a.y)
+ let m=a.mobs.filter(m=>!m.dead&&!m.big&&d(m)>48&&d(m)<=340&&clearShot(a,a.x,a.y,m)).sort((l,r)=>d(l)-d(r))[0]
+ if(!m){cutFx(a,a.x,a.y,'NO TARGET');return}
+ let line=document.createElement('div');line.className='tether';a.node.append(line)
+ a.awake=true;a.hookCD=4;a.pull={m,line,t:0}
+ m.stun=1.2
+ a.facing=m.x<a.x?1:2;stride(a);fieldPose(a,false)
+ tickHook(a,0)
+}
+function tickHook(a,dt){
+ if(s.h!==4)return
+ for(let m of a.mobs)if(m.stun>0)m.stun-=dt
+ a.hookCD=Math.max(0,(a.hookCD||0)-dt)
+ let btn=$('grapple'),label=a.hookCD?'Grapple '+Math.ceil(a.hookCD)+'s':'Grapple · F'
+ if(btn&&btn.textContent!==label)btn.textContent=label
+ if(btn)btn.disabled=a.hookCD>0
+ let p=a.pull
+ if(!p)return
+ let {m,line}=p
+ p.t+=dt
+ if(m.dead||!a.mobs.includes(m)||!clearShot(a,a.x,a.y,m)||p.t>=.5){line.remove();a.pull=null;return}
+ let dx=m.x-a.x,dy=m.y-a.y,d=Math.hypot(dx,dy)
+ if(p.t>.1&&d>35){
+  let k=Math.min(d-35,dt*980)/d
+  slide(a,m,m.x-dx*k,m.y-dy*k);spot(m.el,m.x,m.y)
+ }
+ dx=m.x-a.x;dy=m.y-a.y+22
+ line.style.cssText='left:'+a.x+'px;top:'+(a.y-25)+'px;width:'+Math.hypot(dx,dy)*Math.min(1,p.t*10)+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)'
+}
+
 function cast(big){
 if(!field())return
 let a=wild;if(big?a.nova>0:a.cd>0)return;if(cutSteel(a))return
@@ -1612,14 +1659,14 @@ if(x||y)a.awake=true
 let nextX=Math.max(16,Math.min(W-16,a.x+x/len*(155+Math.min(75,val(1)*1.7))*(a.slow>0?.58:1)*(run?.speed??1)*dt));let nextY=Math.max(23,Math.min(H-20,a.y+y/len*(155+Math.min(75,val(1)*1.7))*(a.slow>0?.58:1)*(run?.speed??1)*dt))
 a.oldX=a.x;a.oldY=a.y;slide(a,a,nextX,nextY);camera(a);spot($('walker'),a.x,a.y);$('walker').classList.toggle('moving',!!(x||y))
 stride(a)
-if(keys.has('Space')||a.held)cast(false);if(run&&raidStep(dt))return; if(!run)
+tickHook(a,dt);if(keys.has('Space')||a.held)cast(false);if(run&&raidStep(dt))return; if(!run)
 for(let m of a.mobs){
 if(m.dead){m.dead-=dt;if(m.dead>0)continue;m.dead=0;m.sliced=false;m.hp=enemyHealth();m.ail={};m.el.dataset.fx='';m.x=m.u*W;m.y=m.v*H;m.el.hidden=false;m.el.lastChild.style.width='100%'}
-let d=Math.hypot(a.x-m.x,a.y-m.y),chase=a.awake&&Math.hypot(a.x-560,a.y-248)>115&&d<185+25*s.mode+12*s.realm
+if(m.stun>0)continue;let d=Math.hypot(a.x-m.x,a.y-m.y),chase=a.awake&&Math.hypot(a.x-560,a.y-248)>115&&d<185+25*s.mode+12*s.realm
 let vx=(chase?a.x:m.u*W+(50+m.i%4*14)*Math.sin(a.time*.72+m.i))-m.x,vy=(chase?a.y:m.v*H+61*Math.cos(a.time*.62+m.i))-m.y
 let f=Math.min(1,dt*(chase?70+12*s.mode+7*s.realm:40)*(m.ail?.[1]?.55:1)/Math.max(1,Math.hypot(vx,vy)))
 slide(a,m,m.x+vx*f,m.y+vy*f);spot(m.el,m.x,m.y)
-if(chase&&d<29&&a.hurt<=0&&clearShot(a,m.x,m.y,a)){a.hp-=Math.ceil(10*danger());a.slow=1.2;notice('Chilled · slowed');a.hurt=.95;$('walker').animate([{filter:'brightness(3) drop-shadow(0 0 9px red)'},{filter:'none'}],400)
+if(chase&&d<29&&a.hurt<=0&&clearShot(a,m.x,m.y,a)){if(autoSlip()){a.hurt=.95;slipFX(a);continue}a.hp-=Math.ceil(13*danger());a.slow=1.2;notice('Chilled · slowed');a.hurt=.95;$('walker').animate([{filter:'brightness(3) drop-shadow(0 0 9px red)'},{filter:'none'}],400)
 if(a.hp<=0){delete s.locations?.[s.realm];camps.delete(s.realm);map();show('<small>Oakvale</small><h2>Back at camp</h2><p>Recovered with all your gear and gold. Hold Space to cast while moving.</p>'+choice('map()','Explore again'));return}}
 }
 a.shots=a.shots.filter(p=>{
